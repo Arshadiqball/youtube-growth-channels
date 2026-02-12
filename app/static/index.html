@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Channel Audit & Growth Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // Ensure Chart.js is loaded before app.js
+        if (typeof Chart === 'undefined') {
+            console.warn('Chart.js not loaded, waiting...');
+            window.addEventListener('load', function() {
+                if (typeof Chart === 'undefined') {
+                    console.error('Chart.js failed to load. Please check your internet connection or use a different CDN.');
+                }
+            });
+        }
+    </script>
+    <style>
+        :root {
+            --linkedin-blue: #0a66c2;
+            --linkedin-dark-blue: #004182;
+            --dark-bg: #0d1117;
+            --dark-surface: #161b22;
+            --dark-surface-hover: #1c2128;
+            --dark-border: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent-blue: #58a6ff;
+            --success-green: #3fb950;
+            --warning-yellow: #d29922;
+        }
+        
+        html, body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+        }
+        
+        .linkedin-nav {
+            background-color: var(--dark-surface);
+            border-bottom: 1px solid var(--dark-border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .linkedin-card {
+            background-color: var(--dark-surface);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .linkedin-card:hover {
+            background-color: var(--dark-surface-hover);
+            border-color: var(--dark-border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .linkedin-button {
+            background-color: var(--linkedin-blue);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 8px 24px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .linkedin-button:hover {
+            background-color: var(--linkedin-dark-blue);
+            box-shadow: 0 0 0 2px rgba(10, 102, 194, 0.3);
+        }
+        
+        .linkedin-button-secondary {
+            background-color: transparent;
+            color: var(--linkedin-blue);
+            border: 1px solid var(--linkedin-blue);
+        }
+        
+        .linkedin-button-secondary:hover {
+            background-color: rgba(10, 102, 194, 0.1);
+        }
+        
+        .linkedin-input {
+            background-color: var(--dark-bg);
+            border: 1px solid var(--dark-border);
+            color: var(--text-primary);
+            border-radius: 4px;
+            padding: 12px 16px;
+        }
+        
+        .linkedin-input:focus {
+            outline: none;
+            border-color: var(--linkedin-blue);
+            box-shadow: 0 0 0 2px rgba(10, 102, 194, 0.2);
+        }
+        
+        .linkedin-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--dark-surface) 0%, var(--dark-surface-hover) 100%);
+            border: 1px solid var(--dark-border);
+        }
+        
+        .loading-spinner {
+            border: 3px solid var(--dark-border);
+            border-top: 3px solid var(--linkedin-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .badge {
+            background-color: var(--dark-surface-hover);
+            border: 1px solid var(--dark-border);
+            color: var(--text-primary);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .badge-primary {
+            background-color: rgba(10, 102, 194, 0.2);
+            border-color: var(--linkedin-blue);
+            color: var(--accent-blue);
+        }
+        
+        .section-title {
+            color: var(--text-primary);
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .metric-value {
+            color: var(--text-primary);
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .tab-button {
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .tab-button:hover {
+            color: var(--text-primary) !important;
+            background-color: var(--dark-surface-hover);
+        }
+        
+        .tab-button.active {
+            color: var(--linkedin-blue) !important;
+        }
+        
+        .tab-content {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <!-- LinkedIn-style Navigation -->
+    <nav class="linkedin-nav sticky top-0 z-50">
+        <div class="w-full px-6">
+            <div class="flex items-center justify-between h-14">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fab fa-youtube text-2xl" style="color: #ff0000;"></i>
+                        <span class="text-xl font-semibold" style="color: var(--text-primary);">YouTube Audit</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm" style="color: var(--text-secondary);">Growth Intelligence System</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="w-full px-6 py-6">
+        <!-- Hero Section -->
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-4xl font-bold mb-3" style="color: var(--text-primary);">
+                Reverse-Engineer YouTube Success Patterns
+            </h1>
+            <p class="text-lg" style="color: var(--text-secondary);">
+                Analyze any YouTube channel and discover their winning strategy
+            </p>
+        </div>
+
+        <!-- Channel Input Card -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="section-title">
+                <i class="fas fa-search" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                Analyze a Channel
+            </h2>
+            <form id="analyzeForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">
+                        YouTube Channel URL
+                    </label>
+                    <div class="flex space-x-3">
+                        <input 
+                            type="text" 
+                            id="channelUrl" 
+                            placeholder="https://youtube.com/@channelname or https://youtube.com/channel/UCxxxxx"
+                            class="linkedin-input flex-1"
+                            required
+                        >
+                        <button 
+                            type="submit"
+                            class="linkedin-button"
+                        >
+                            <i class="fas fa-rocket mr-2"></i>Analyze
+                        </button>
+                    </div>
+                    <p class="mt-2 text-sm" style="color: var(--text-muted);">
+                        Supports: @username, /channel/ID, /c/name, /user/name formats
+                    </p>
+                </div>
+            </form>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden mt-6">
+                <div class="flex items-center space-x-4 p-4 rounded-lg" style="background-color: rgba(10, 102, 194, 0.1); border: 1px solid var(--linkedin-blue);">
+                    <div class="loading-spinner"></div>
+                    <div>
+                        <p class="font-semibold" style="color: var(--accent-blue);">Analyzing channel...</p>
+                        <p class="text-sm" style="color: var(--text-secondary);" id="loadingStatus">Initializing analysis</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="hidden mt-6 p-4 rounded-lg" style="background-color: rgba(248, 81, 73, 0.1); border: 1px solid #f85149;">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-exclamation-circle" style="color: #f85149;"></i>
+                    <p class="font-semibold" style="color: #f85149;" id="errorMessage"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden w-full">
+            <!-- Tab Navigation -->
+            <div class="mb-6 border-b" style="border-color: var(--dark-border);">
+                <div class="flex space-x-1">
+                    <button 
+                        onclick="switchTab('general')" 
+                        id="tab-general"
+                        class="tab-button active px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        style="color: var(--text-primary); border-bottom: 2px solid var(--linkedin-blue);"
+                    >
+                        <i class="fas fa-chart-line mr-2"></i>General Overview
+                    </button>
+                    <button 
+                        onclick="switchTab('insights')" 
+                        id="tab-insights"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-lightbulb mr-2"></i>Channel Insights
+                    </button>
+                    <button 
+                        onclick="switchTab('seo')" 
+                        id="tab-seo"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-search-plus mr-2"></i>SEO Studio
+                    </button>
+                    <button 
+                        onclick="switchTab('shorts')" 
+                        id="tab-shorts"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-video mr-2"></i>Short Videos
+                    </button>
+                    <button 
+                        onclick="switchTab('growth')" 
+                        id="tab-growth"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-rocket mr-2"></i>Growth Advisor
+                    </button>
+                    <button 
+                        onclick="switchTab('schedule')" 
+                        id="tab-schedule"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-calendar-alt mr-2"></i>Upload Schedule
+                    </button>
+                    <button 
+                        onclick="switchTab('best-times')" 
+                        id="tab-best-times"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-clock mr-2"></i>Best Upload Times
+                    </button>
+                </div>
+            </div>
+
+            <!-- General Overview Tab -->
+            <div id="tab-content-general" class="tab-content">
+            <!-- Channel Info Card -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="section-title">
+                        <i class="fas fa-info-circle" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                        Channel Information
+                    </h2>
+                    <button onclick="window.location.reload()" class="linkedin-button-secondary text-sm px-4 py-2">
+                        <i class="fas fa-redo mr-2"></i>New Analysis
+                    </button>
+                </div>
+                <div id="channelInfo" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Strategy Blueprint -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-lightbulb" style="color: var(--warning-yellow); margin-right: 8px;"></i>
+                    Strategy Blueprint
+                </h2>
+                <div id="strategyBlueprint" class="space-y-6"></div>
+            </div>
+
+            <!-- Upload Timing Analysis -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-clock" style="color: var(--success-green); margin-right: 8px;"></i>
+                    Upload Timing Intelligence
+                </h2>
+                <div id="timingAnalysis" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="linkedin-card p-6">
+                            <h4 class="font-semibold mb-4 flex items-center" style="color: var(--text-primary);">
+                                <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                                Best Upload Days
+                            </h4>
+                            <div id="bestDays" class="flex flex-wrap gap-2"></div>
+                            <p class="text-xs mt-3" style="color: var(--text-muted);">
+                                Days with highest average views
+                            </p>
+                        </div>
+                        <div class="linkedin-card p-6">
+                            <h4 class="font-semibold mb-4 flex items-center" style="color: var(--text-primary);">
+                                <i class="fas fa-clock mr-2" style="color: var(--success-green);"></i>
+                                Best Upload Hours
+                            </h4>
+                            <div id="bestHours" class="flex flex-wrap gap-2"></div>
+                            <p class="text-xs mt-3" style="color: var(--text-muted);">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Times shown in Pakistan Time (PKT - UTC+5)
+                            </p>
+                        </div>
+                    </div>
+                    <div class="linkedin-card p-6">
+                        <h4 class="font-semibold mb-4 flex items-center" style="color: var(--text-primary);">
+                            <i class="fas fa-th mr-2" style="color: var(--accent-blue);"></i>
+                            Upload Timing Heatmap
+                        </h4>
+                        <p class="text-sm mb-4" style="color: var(--text-secondary);">
+                            Visual representation of upload frequency by day and hour. Darker colors indicate more uploads.
+                        </p>
+                        <div id="timingHeatmapTable"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Publishing Frequency -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-calendar-alt" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                    Publishing Frequency
+                </h2>
+                <div id="frequencyAnalysis" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="stat-card p-6 rounded-lg">
+                        <p class="metric-label">Average Uploads per Week</p>
+                        <p class="metric-value" id="avgUploads"></p>
+                    </div>
+                    <div class="stat-card p-6 rounded-lg">
+                        <p class="metric-label">Consistency Score</p>
+                        <p class="metric-value" id="consistencyScore"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic Clusters -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-tags" style="color: var(--accent-blue); margin-right: 8px;"></i>
+                    Topic Clusters
+                </h2>
+                <div id="topicClusters" class="space-y-4 mb-6"></div>
+                <div class="flex justify-center">
+                    <div style="max-width: 600px; max-height: 400px; width: 100%; height: 400px; position: relative;">
+                        <canvas id="topicChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Engagement Analysis -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-heart" style="color: #f85149; margin-right: 8px;"></i>
+                    Engagement Analysis
+                </h2>
+                <div id="engagementAnalysis" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"></div>
+                <div class="flex justify-center">
+                    <div style="max-width: 400px; max-height: 400px; width: 100%; height: 400px; position: relative;">
+                        <canvas id="engagementChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shorts vs Long-form -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-video" style="color: var(--warning-yellow); margin-right: 8px;"></i>
+                    Shorts vs Long-form Comparison
+                </h2>
+                <div id="shortsLongComparison" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"></div>
+                <div class="flex justify-center">
+                    <div style="max-width: 600px; max-height: 400px; width: 100%; height: 400px; position: relative;">
+                        <canvas id="shortsLongChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata Analysis -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-file-alt" style="color: var(--success-green); margin-right: 8px;"></i>
+                    Title & Metadata Patterns
+                </h2>
+                <div id="metadataAnalysis" class="space-y-6"></div>
+            </div>
+
+            <!-- Thumbnail Analysis -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-image" style="color: var(--accent-blue); margin-right: 8px;"></i>
+                    Thumbnail Analysis
+                </h2>
+                <div id="thumbnailAnalysis" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+
+            <!-- Ranking Signals -->
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-trophy" style="color: var(--warning-yellow); margin-right: 8px;"></i>
+                    Ranking Pattern Signals
+                </h2>
+                <div id="rankingSignals" class="space-y-4"></div>
+            </div>
+            </div>
+
+            <!-- Channel Insights Tab -->
+            <div id="tab-content-insights" class="tab-content hidden">
+                <!-- Hero Section -->
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                    <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
+                        The #1 YouTube Channel Insight Tool
+                    </h2>
+                    <p class="text-lg" style="color: var(--text-secondary);">
+                        Master Your Niche with Data-Driven Insights
+                    </p>
+                </div>
+
+                <!-- Niche Leaderboard Section -->
+                <div class="linkedin-card p-6 mb-6 fade-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="section-title">
+                                <i class="fas fa-trophy" style="color: var(--warning-yellow); margin-right: 8px;"></i>
+                                Niche Leaderboard
+                            </h2>
+                            <p class="text-sm mt-2" style="color: var(--text-secondary);">
+                                Track top Creators in your niche and identify which creators are gaining traction. Focus your research and plan your content more effectively.
+                            </p>
+                        </div>
+                    </div>
+                    <div id="nicheLeaderboard" class="space-y-4">
+                        <div class="text-center py-12" style="color: var(--text-muted);">
+                            <i class="fas fa-chart-bar text-4xl mb-4"></i>
+                            <p>Niche Leaderboard feature coming soon</p>
+                            <p class="text-sm mt-2">Compare your channel with top performers in your niche</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Growth Benchmark Section -->
+                <div class="linkedin-card p-6 mb-6 fade-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="section-title">
+                                <i class="fas fa-chart-line" style="color: var(--success-green); margin-right: 8px;"></i>
+                                Growth Benchmark
+                            </h2>
+                            <p class="text-sm mt-2" style="color: var(--text-secondary);">
+                                Stay ahead of the game with smarter research and tracking. Quickly see how channels stack up against you and niche standards.
+                            </p>
+                        </div>
+                    </div>
+                    <div id="growthBenchmark" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="stat-card p-6 rounded-lg text-center">
+                                <p class="metric-label">Subscriber Growth</p>
+                                <p class="metric-value text-2xl" style="color: var(--linkedin-blue);" id="subscriberGrowth">-</p>
+                                <p class="text-xs mt-2" style="color: var(--text-muted);">vs Niche Average</p>
+                            </div>
+                            <div class="stat-card p-6 rounded-lg text-center">
+                                <p class="metric-label">View Growth</p>
+                                <p class="metric-value text-2xl" style="color: var(--success-green);" id="viewGrowth">-</p>
+                                <p class="text-xs mt-2" style="color: var(--text-muted);">vs Niche Average</p>
+                            </div>
+                            <div class="stat-card p-6 rounded-lg text-center">
+                                <p class="metric-label">Engagement Rate</p>
+                                <p class="metric-value text-2xl" style="color: var(--accent-blue);" id="engagementBenchmark">-</p>
+                                <p class="text-xs mt-2" style="color: var(--text-muted);">vs Niche Average</p>
+                            </div>
+                        </div>
+                        <div class="text-center py-8" style="color: var(--text-muted);">
+                            <i class="fas fa-chart-area text-3xl mb-3"></i>
+                            <p>Detailed benchmark comparison coming soon</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Calendar Section -->
+                <div class="linkedin-card p-6 mb-6 fade-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="section-title">
+                                <i class="fas fa-calendar-alt" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                                Content Calendar
+                            </h2>
+                            <p class="text-sm mt-2" style="color: var(--text-secondary);">
+                                Optimize your posting strategy with our Content Calendar. Analyze posting frequency and patterns to strategically time your uploads.
+                            </p>
+                        </div>
+                    </div>
+                    <div id="contentCalendar" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="linkedin-card p-6">
+                                <h4 class="font-semibold mb-4" style="color: var(--text-primary);">
+                                    <i class="fas fa-clock mr-2" style="color: var(--linkedin-blue);"></i>
+                                    Posting Frequency
+                                </h4>
+                                <div id="postingFrequencyChart" class="flex justify-center">
+                                    <div style="max-width: 300px; max-height: 300px; width: 100%; height: 300px; position: relative;">
+                                        <canvas></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="linkedin-card p-6">
+                                <h4 class="font-semibold mb-4" style="color: var(--text-primary);">
+                                    <i class="fas fa-calendar-week mr-2" style="color: var(--success-green);"></i>
+                                    Weekly Pattern
+                                </h4>
+                                <div id="weeklyPatternChart" class="flex justify-center">
+                                    <div style="max-width: 500px; max-height: 300px; width: 100%; height: 300px; position: relative;">
+                                        <canvas></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="linkedin-card p-6">
+                            <h4 class="font-semibold mb-4" style="color: var(--text-primary);">
+                                <i class="fas fa-calendar-check mr-2" style="color: var(--accent-blue);"></i>
+                                Monthly Calendar View
+                            </h4>
+                            <div id="monthlyCalendar" class="py-8 text-center" style="color: var(--text-muted);">
+                                <i class="fas fa-calendar text-3xl mb-3"></i>
+                                <p>Interactive calendar view coming soon</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEO Studio Tab -->
+            <div id="tab-content-seo" class="tab-content hidden">
+                <!-- Hero Section -->
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                    <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
+                        YouTube SEO Studio
+                    </h2>
+                    <p class="text-lg mb-4" style="color: var(--text-secondary);">
+                        Optimize your titles, descriptions, tags, and metadata for maximum visibility and ranking potential.
+                    </p>
+                    <p class="text-sm" style="color: var(--text-muted);">
+                        Production-level SEO optimization with scientific scoring and actionable recommendations
+                    </p>
+                </div>
+
+                <!-- Channel SEO Analysis Status -->
+                <div id="seoLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Analyzing SEO from your channel's top 30 videos...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- SEO Analysis Results -->
+                <div id="channelSEOAnalysis" class="hidden space-y-6">
+
+                    <!-- Overall Score -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                            Average SEO Scores (Top 30 Videos)
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            <div class="text-center">
+                                <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall SEO Score</p>
+                                <p class="text-4xl font-bold" style="color: var(--linkedin-blue);" id="avgOverallSEOScore">-</p>
+                                <p class="text-xs mt-2" style="color: var(--text-muted);" id="videosAnalyzedCount">-</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-sm mb-2" style="color: var(--text-secondary);">Title Score</p>
+                                <p class="text-4xl font-bold" style="color: var(--success-green);" id="avgTitleScore">-</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-sm mb-2" style="color: var(--text-secondary);">Description Score</p>
+                                <p class="text-4xl font-bold" style="color: var(--accent-blue);" id="avgDescriptionScore">-</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-sm mb-2" style="color: var(--text-secondary);">Tag Score</p>
+                                <p class="text-4xl font-bold" style="color: var(--warning-yellow);" id="avgTagScore">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Best and Worst Performing Videos -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="linkedin-card p-6 fade-in">
+                            <h3 class="section-title mb-4">
+                                <i class="fas fa-trophy mr-2" style="color: var(--success-green);"></i>
+                                Best SEO Performing Videos
+                            </h3>
+                            <div id="bestPerformingVideos" class="space-y-3"></div>
+                        </div>
+                        <div class="linkedin-card p-6 fade-in">
+                            <h3 class="section-title mb-4">
+                                <i class="fas fa-exclamation-triangle mr-2" style="color: #f85149;"></i>
+                                Videos Needing SEO Improvement
+                            </h3>
+                            <div id="worstPerformingVideos" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Common Issues -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-list-check mr-2" style="color: var(--warning-yellow);"></i>
+                            Common SEO Issues Across Your Videos
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-3" style="color: var(--text-primary);">Title Issues</h4>
+                                <div id="commonTitleIssues" class="space-y-2"></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3" style="color: var(--text-primary);">Description Issues</h4>
+                                <div id="commonDescriptionIssues" class="space-y-2"></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3" style="color: var(--text-primary);">Tag Issues</h4>
+                                <div id="commonTagIssues" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top 30 Videos Overview -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-video mr-2" style="color: var(--linkedin-blue);"></i>
+                            Top 30 Videos - Full Overview
+                        </h3>
+                        <p class="text-sm mb-4" style="color: var(--text-secondary);">
+                            Complete analysis of your top-performing videos with SEO scores, views, upload times, and ranking potential.
+                        </p>
+                        <div id="topVideosList" class="space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Short Videos Tab -->
+            <div id="tab-content-shorts" class="tab-content hidden">
+                <!-- Hero Section -->
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, rgba(255, 0, 0, 0.05) 100%);">
+                    <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
+                        Short Videos Analysis
+                    </h2>
+                    <p class="text-lg mb-4" style="color: var(--text-secondary);">
+                        Comprehensive analysis of your YouTube Shorts with detailed metrics, SEO insights, and performance data.
+                    </p>
+                    <p class="text-sm" style="color: var(--text-muted);">
+                        Track views, engagement, keywords, SEO improvements, and more for all your short-form content
+                    </p>
+                </div>
+
+                <!-- Loading Status -->
+                <div id="shortsLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: #ff0000;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Loading short videos data...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Short Videos Results -->
+                <div id="shortsVideosContent" class="hidden space-y-6">
+                    <!-- Summary Stats -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-chart-bar mr-2" style="color: #ff0000;"></i>
+                            Short Videos Summary
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6" id="shortsSummaryStats">
+                            <!-- Stats will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Short Videos Table -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="section-title">
+                                <i class="fas fa-video mr-2" style="color: #ff0000;"></i>
+                                All Short Videos
+                            </h3>
+                            <div class="flex items-center space-x-4">
+                                <input 
+                                    type="text" 
+                                    id="shortsSearchInput" 
+                                    placeholder="Search videos..." 
+                                    class="px-4 py-2 rounded-lg border"
+                                    style="background-color: var(--dark-surface); border-color: var(--dark-border); color: var(--text-primary);"
+                                    onkeyup="filterShortsVideos()"
+                                />
+                                <select 
+                                    id="shortsSortSelect" 
+                                    class="px-4 py-2 rounded-lg border"
+                                    style="background-color: var(--dark-surface); border-color: var(--dark-border); color: var(--text-primary);"
+                                    onchange="sortShortsVideos()"
+                                >
+                                    <option value="views">Sort by Views</option>
+                                    <option value="engagement">Sort by Engagement</option>
+                                    <option value="seo">Sort by SEO Score</option>
+                                    <option value="likes">Sort by Likes</option>
+                                    <option value="published">Sort by Published Date</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full" style="border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--dark-border);">
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Thumbnail</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Title</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Duration</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Views</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Likes</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Engagement</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">SEO Score</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Keywords</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Published</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="shortsVideosTableBody">
+                                    <!-- Videos will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="shortsVideosPagination" class="mt-4 flex justify-center items-center space-x-2">
+                            <!-- Pagination will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Growth Advisor Tab -->
+            <div id="tab-content-growth" class="tab-content hidden">
+                <!-- Hero Section -->
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.15) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                    <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
+                        <i class="fas fa-rocket mr-3" style="color: var(--linkedin-blue);"></i>
+                        Channel Growth Advisor
+                    </h2>
+                    <p class="text-lg mb-4" style="color: var(--text-secondary);">
+                        Actionable insights to fix what's stopping your channel from growing
+                    </p>
+                    <p class="text-sm" style="color: var(--text-muted);">
+                        Based on proven strategies from top YouTube creators and growth experts
+                    </p>
+                </div>
+
+                <!-- Loading Status -->
+                <div id="growthLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Analyzing your channel for growth opportunities...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Growth Analysis Results -->
+                <div id="growthAnalysisContent" class="hidden space-y-6">
+                    
+                    <!-- Growth Score Overview -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                            Channel Growth Health Score
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6" id="growthScoreCards">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Fix 1: Channel Identity & Through Line -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="section-title mb-2">
+                                    <i class="fas fa-bullseye mr-2" style="color: var(--warning-yellow);"></i>
+                                    Fix #1: Channel Identity & Through Line
+                                </h3>
+                                <p class="text-sm" style="color: var(--text-secondary);">
+                                    A scattered channel identity confuses viewers. Define a clear through line that connects all your content.
+                                </p>
+                            </div>
+                            <span id="identityScoreBadge" class="badge" style="font-size: 1.2rem; padding: 0.5rem 1rem;"></span>
+                        </div>
+                        <div id="channelIdentityAnalysis" class="space-y-4">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Fix 2: CTR Optimization (Thumbnails & Titles) -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="section-title mb-2">
+                                    <i class="fas fa-mouse-pointer mr-2" style="color: var(--success-green);"></i>
+                                    Fix #2: CTR Optimization (Thumbnails & Titles)
+                                </h3>
+                                <p class="text-sm" style="color: var(--text-secondary);">
+                                    Your thumbnail and title are more important than perfect editing. Design click-worthy packages first, then build the video.
+                                </p>
+                            </div>
+                            <span id="ctrScoreBadge" class="badge" style="font-size: 1.2rem; padding: 0.5rem 1rem;"></span>
+                        </div>
+                        <div id="ctrAnalysis" class="space-y-6">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Fix 3: Repeatable Formats -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="section-title mb-2">
+                                    <i class="fas fa-redo mr-2" style="color: var(--accent-blue);"></i>
+                                    Fix #3: Build Repeatable Formats
+                                </h3>
+                                <p class="text-sm" style="color: var(--text-secondary);">
+                                    Stop reinventing the wheel every week. Build repeatable formats like TV series episodes that your audience loves.
+                                </p>
+                            </div>
+                            <span id="formatScoreBadge" class="badge" style="font-size: 1.2rem; padding: 0.5rem 1rem;"></span>
+                        </div>
+                        <div id="formatAnalysis" class="space-y-4">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Description Optimization -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-file-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                            Description Optimization for Discoverability
+                        </h3>
+                        <div id="descriptionAnalysis" class="space-y-4">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Action Plan -->
+                    <div class="linkedin-card p-6 fade-in" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-tasks mr-2" style="color: var(--success-green);"></i>
+                            Your 3-Step Action Plan
+                        </h3>
+                        <div id="actionPlan" class="space-y-4">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Growth Recommendations -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-lightbulb mr-2" style="color: var(--warning-yellow);"></i>
+                            Personalized Growth Recommendations
+                        </h3>
+                        <div id="growthRecommendations" class="space-y-4">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Upload Schedule Tab -->
+            <div id="tab-content-schedule" class="tab-content hidden">
+                <!-- Hero Section -->
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                    <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
+                        <i class="fas fa-calendar-alt mr-3" style="color: var(--linkedin-blue);"></i>
+                        Upload Schedule Analysis
+                    </h2>
+                    <p class="text-lg mb-4" style="color: var(--text-secondary);">
+                        Analyze when your channel posts most frequently and view all videos with their upload times
+                    </p>
+                </div>
+
+                <!-- Loading Status -->
+                <div id="scheduleLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Loading upload schedule data...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Schedule Analysis Results -->
+                <div id="scheduleAnalysisContent" class="hidden space-y-6">
+                    
+                    <!-- Upload Time Summary -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <h3 class="section-title mb-4">
+                            <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                            Upload Time Summary
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- Best Upload Days -->
+                            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
+                                <h4 class="font-semibold mb-3 flex items-center" style="color: var(--text-primary);">
+                                    <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                                    Most Active Upload Days
+                                </h4>
+                                <div id="bestUploadDays" class="space-y-2">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                            </div>
+                            <!-- Best Upload Hours -->
+                            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
+                                <h4 class="font-semibold mb-3 flex items-center" style="color: var(--text-primary);">
+                                    <i class="fas fa-clock mr-2" style="color: var(--success-green);"></i>
+                                    Most Active Upload Hours
+                                </h4>
+                                <div id="bestUploadHours" class="space-y-2">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                                <p class="text-xs mt-3" style="color: var(--text-muted);">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    Times shown in Pakistan Time (PKT - UTC+5)
+                                </p>
+                            </div>
+                        </div>
+                        <!-- Day/Hour Breakdown -->
+                        <div class="p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
+                            <h4 class="font-semibold mb-3" style="color: var(--text-primary);">
+                                <i class="fas fa-th mr-2" style="color: var(--accent-blue);"></i>
+                                Upload Frequency by Day & Hour
+                            </h4>
+                            <div id="dayHourBreakdown" class="overflow-x-auto">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All Videos Table -->
+                    <div class="linkedin-card p-6 fade-in">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="section-title">
+                                <i class="fas fa-list mr-2" style="color: var(--linkedin-blue);"></i>
+                                All Videos Upload Schedule
+                            </h3>
+                            <div class="flex items-center space-x-4">
+                                <input 
+                                    type="text" 
+                                    id="scheduleSearchInput" 
+                                    placeholder="Search videos..." 
+                                    class="px-4 py-2 rounded-lg border"
+                                    style="background-color: var(--dark-surface); border-color: var(--dark-border); color: var(--text-primary);"
+                                    onkeyup="filterScheduleVideos()"
+                                />
+                                <select 
+                                    id="scheduleFilterSelect" 
+                                    class="px-4 py-2 rounded-lg border"
+                                    style="background-color: var(--dark-surface); border-color: var(--dark-border); color: var(--text-primary);"
+                                    onchange="filterScheduleVideos()"
+                                >
+                                    <option value="all">All Videos</option>
+                                    <option value="short">Short Videos Only</option>
+                                    <option value="long">Long Videos Only</option>
+                                </select>
+                                <select 
+                                    id="scheduleSortSelect" 
+                                    class="px-4 py-2 rounded-lg border"
+                                    style="background-color: var(--dark-surface); border-color: var(--dark-border); color: var(--text-primary);"
+                                    onchange="sortScheduleVideos()"
+                                >
+                                    <option value="date-desc">Newest First</option>
+                                    <option value="date-asc">Oldest First</option>
+                                    <option value="views-desc">Most Views</option>
+                                    <option value="views-asc">Least Views</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full" style="border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--dark-border);">
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Thumbnail</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Title</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Type</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Upload Date</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Upload Time</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Day of Week</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Views</th>
+                                        <th class="text-left py-3 px-4 font-semibold" style="color: var(--text-primary);">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scheduleVideosTableBody">
+                                    <!-- Videos will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="scheduleVideosPagination" class="mt-4 flex justify-center items-center space-x-2">
+                            <!-- Pagination will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Upload Times Tab -->
+            <div id="tab-content-best-times" class="tab-content hidden">
+                <!-- Hero Section -->
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.15) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                    <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
+                        <i class="fas fa-clock mr-3" style="color: var(--linkedin-blue);"></i>
+                        Best Upload Times for Next Months
+                    </h2>
+                    <p class="text-lg mb-4" style="color: var(--text-secondary);">
+                        Data-driven recommendations for optimal upload scheduling to maximize your channel's views
+                    </p>
+                    <p class="text-sm" style="color: var(--text-muted);">
+                        Based on your channel's historical performance and view patterns
+                    </p>
+                </div>
+
+                <!-- Loading Status -->
+                <div id="bestTimesLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Analyzing best upload times...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Best Upload Times Content -->
+                <div id="bestTimesContent" class="hidden space-y-6">
+                    <div id="uploadRecommendations" class="space-y-6">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 py-8 border-t" style="border-color: var(--dark-border); background-color: var(--dark-surface);">
+        <div class="w-full px-6 text-center">
+            <p style="color: var(--text-secondary);">
+                YouTube Channel Audit & Growth Intelligence System
+            </p>
+            <p class="text-sm mt-2" style="color: var(--text-muted);">
+                Reverse-engineer success patterns from any YouTube channel
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Ensure Chart.js is loaded before app.js
+        (function() {
+            function loadAppJS() {
+                if (typeof Chart !== 'undefined') {
+                    const script = document.createElement('script');
+                    script.src = '/static/app.js';
+                    script.onload = function() {
+                        console.log('app.js loaded successfully');
+                    };
+                    script.onerror = function() {
+                        console.warn('Failed to load /static/app.js, trying /app.js');
+                        const fallbackScript = document.createElement('script');
+                        fallbackScript.src = '/app.js';
+                        fallbackScript.onload = function() {
+                            console.log('app.js loaded from fallback path');
+                        };
+                        document.body.appendChild(fallbackScript);
+                    };
+                    document.body.appendChild(script);
+                } else {
+                    // Wait for Chart.js to load (max 5 seconds)
+                    let attempts = 0;
+                    const maxAttempts = 50;
+                    const checkInterval = setInterval(function() {
+                        attempts++;
+                        if (typeof Chart !== 'undefined') {
+                            clearInterval(checkInterval);
+                            loadAppJS();
+                        } else if (attempts >= maxAttempts) {
+                            clearInterval(checkInterval);
+                            console.error('Chart.js failed to load after 5 seconds. Loading app.js anyway...');
+                            const script = document.createElement('script');
+                            script.src = '/static/app.js';
+                            script.onload = function() {
+                                console.log('app.js loaded (Chart.js may not be available)');
+                            };
+                            document.body.appendChild(script);
+                        }
+                    }, 100);
+                }
+            }
+            
+            // Start loading when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', loadAppJS);
+            } else {
+                // DOM already loaded, load immediately
+                loadAppJS();
+            }
+        })();
+    </script>
+</body>
+</html>
