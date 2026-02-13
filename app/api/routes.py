@@ -27,6 +27,15 @@ from app.models.channel import AnalysisJob, Video
 from app.models.keyword import KeywordAnalysisJob
 from app.models.seo_analysis import SEOAnalysisJob
 from app.services.channel_video_analyzer import ChannelVideoAnalyzer
+from app.services.revenue_engine import RevenueEngine
+from app.services.performance_analytics import PerformanceAnalytics
+from app.services.video_intelligence import VideoIntelligence
+from app.services.niche_intelligence import NicheIntelligence
+from app.services.monetization_modeling import MonetizationModeling
+from app.services.geographic_intelligence import GeographicIntelligence
+from app.services.risk_stability_analysis import RiskStabilityAnalysis
+from app.services.competitive_intelligence import CompetitiveIntelligence
+from app.services.advanced_modeling import AdvancedModeling
 from app.utils.youtube_parser import extract_channel_id_from_url
 from app.utils.logging import get_logger
 from app.config import settings
@@ -962,6 +971,876 @@ async def get_upload_schedule(job_id: str):
         raise
     except Exception as e:
         logger.error("Unexpected error in upload schedule endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/revenue")
+async def get_revenue_intelligence(job_id: str):
+    """
+    Get comprehensive revenue intelligence for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating revenue intelligence", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info for revenue engine
+        channel_info = {
+            'country': 'US',  # Default, could be extracted from channel data
+            'niche': 'default'  # Default, could be analyzed from video content
+        }
+        
+        # Initialize and run revenue engine
+        revenue_engine = RevenueEngine(videos_data, channel_info)
+        revenue_intelligence = revenue_engine.calculate_revenue_intelligence()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **revenue_intelligence
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in revenue intelligence endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/performance")
+async def get_performance_analytics(job_id: str):
+    """
+    Get comprehensive performance analytics for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating performance analytics", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0
+        }
+        
+        # Initialize and run performance analytics
+        performance_engine = PerformanceAnalytics(videos_data, channel_info)
+        performance_data = performance_engine.calculate_performance_analytics()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **performance_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in performance analytics endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/video-intelligence")
+async def get_video_intelligence(job_id: str):
+    """
+    Get comprehensive video-level intelligence for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating video intelligence", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0
+        }
+        
+        # Initialize and run video intelligence
+        video_intelligence_engine = VideoIntelligence(videos_data, channel_info)
+        intelligence_data = video_intelligence_engine.calculate_video_intelligence()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **intelligence_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in video intelligence endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/niche-intelligence")
+async def get_niche_intelligence(job_id: str):
+    """
+    Get comprehensive niche intelligence for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating niche intelligence", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'description': v.description or '',
+                'tags': v.tags if isinstance(v.tags, list) else (v.tags if v.tags else []),
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0
+        }
+        
+        # Initialize and run niche intelligence
+        niche_intelligence_engine = NicheIntelligence(videos_data, channel_info)
+        intelligence_data = niche_intelligence_engine.calculate_niche_intelligence()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **intelligence_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in niche intelligence endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/monetization-modeling")
+async def get_monetization_modeling(job_id: str):
+    """
+    Get comprehensive monetization modeling for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating monetization modeling", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0
+        }
+        
+        # Initialize and run monetization modeling
+        monetization_engine = MonetizationModeling(videos_data, channel_info)
+        modeling_data = monetization_engine.calculate_monetization_modeling()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **modeling_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in monetization modeling endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/geographic-intelligence")
+async def get_geographic_intelligence(job_id: str):
+    """
+    Get comprehensive geographic intelligence for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating geographic intelligence", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0
+        }
+        
+        # Initialize and run geographic intelligence
+        geo_engine = GeographicIntelligence(videos_data, channel_info)
+        geo_data = geo_engine.calculate_geographic_intelligence()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **geo_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in geographic intelligence endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/risk-stability")
+async def get_risk_stability_analysis(job_id: str):
+    """
+    Get comprehensive risk and stability analysis for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating risk and stability analysis", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'description': v.description or '',
+                'tags': v.tags or '',
+                'published_at': v.published_at.isoformat() if v.published_at else None,
+                'duration_seconds': v.duration_seconds or 0,
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'thumbnail_url': v.thumbnail_url or '',
+                'category_id': v.category_id or 0,
+                'is_short': bool(v.is_short == 1),
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'id': channel.id,
+            'title': channel.title or '',
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0,
+            'created_at': channel.created_at.isoformat() if channel.created_at else None,
+            'country': 'US',  # Default
+            'niche': 'default'  # Default
+        }
+        
+        # Initialize and run risk stability analysis
+        risk_stability_engine = RiskStabilityAnalysis(videos_data, channel_info)
+        analysis_data = risk_stability_engine.calculate_risk_stability_analysis()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **analysis_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in risk & stability analysis endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/competitive-intelligence")
+async def get_competitive_intelligence(job_id: str):
+    """
+    Get comprehensive competitive intelligence for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating competitive intelligence", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0
+        }
+        
+        # Initialize and run competitive intelligence
+        competitive_engine = CompetitiveIntelligence(videos_data, channel_info)
+        competitive_data = competitive_engine.calculate_competitive_intelligence()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **competitive_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in competitive intelligence endpoint", job_id=job_id, error=str(e), exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+    finally:
+        db.close()
+
+
+@router.get("/analysis/{job_id}/advanced-modeling")
+async def get_advanced_modeling(job_id: str):
+    """
+    Get comprehensive advanced modeling and transparency for an analyzed channel.
+    """
+    db = SessionLocal()
+    
+    try:
+        job = db.query(AnalysisJob).filter(AnalysisJob.id == job_id).first()
+        
+        if not job:
+            logger.warning("Analysis job not found", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Analysis job not found")
+        
+        if job.status != "completed":
+            logger.warning("Analysis job not completed", job_id=job_id, status=job.status)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Channel analysis is not completed. Status: {job.status}"
+            )
+        
+        # Get channel ID
+        channel_id = job.channel_id
+        if not channel_id:
+            logger.warning("Channel ID not found in job", job_id=job_id)
+            raise HTTPException(status_code=404, detail="Channel ID not found in analysis job")
+        
+        # Get channel info
+        from app.models.channel import Channel
+        channel = db.query(Channel).filter(Channel.id == channel_id).first()
+        
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        # Get all videos from database
+        videos = db.query(Video).filter(
+            Video.channel_id == channel_id
+        ).order_by(Video.published_at.desc()).all()
+        
+        if not videos:
+            logger.info("No videos found for channel", channel_id=channel_id, job_id=job_id)
+            raise HTTPException(
+                status_code=404,
+                detail="No videos found for this channel"
+            )
+        
+        logger.info("Calculating advanced modeling", 
+                   job_id=job_id, 
+                   channel_id=channel_id, 
+                   video_count=len(videos))
+        
+        # Convert videos to dict format
+        videos_data = []
+        for v in videos:
+            videos_data.append({
+                'id': v.id,
+                'title': v.title or '',
+                'view_count': v.view_count or 0,
+                'like_count': v.like_count or 0,
+                'comment_count': v.comment_count or 0,
+                'published_at': v.published_at.isoformat() if v.published_at else None,
+                'duration_seconds': v.duration_seconds or 0,
+                'is_short': bool(v.is_short == 1),
+                'category_id': v.category_id or 0
+            })
+        
+        # Prepare channel info
+        channel_info = {
+            'subscriber_count': channel.subscriber_count or 0,
+            'view_count': channel.view_count or 0,
+            'video_count': channel.video_count or 0
+        }
+        
+        # Initialize and run advanced modeling
+        advanced_modeling_engine = AdvancedModeling(videos_data, channel_info)
+        modeling_data = advanced_modeling_engine.calculate_advanced_modeling()
+        
+        return {
+            'channel_id': channel_id,
+            'job_id': job_id,
+            'total_videos': len(videos_data),
+            **modeling_data
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Unexpected error in advanced modeling endpoint", job_id=job_id, error=str(e), exc_info=True)
         raise HTTPException(
             status_code=500,
             detail=f"Unexpected error: {str(e)}"

@@ -192,35 +192,9 @@
     </style>
 </head>
 <body>
-    <!-- LinkedIn-style Navigation -->
-    <nav class="linkedin-nav sticky top-0 z-50">
-        <div class="w-full px-6">
-            <div class="flex items-center justify-between h-14">
-                <div class="flex items-center space-x-4">
-                    <div class="flex items-center space-x-2">
-                        <i class="fab fa-youtube text-2xl" style="color: #ff0000;"></i>
-                        <span class="text-xl font-semibold" style="color: var(--text-primary);">YouTube Audit</span>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span class="text-sm" style="color: var(--text-secondary);">Growth Intelligence System</span>
-                </div>
-            </div>
-        </div>
-    </nav>
 
     <!-- Main Container -->
     <div class="w-full px-6 py-6">
-        <!-- Hero Section -->
-        <div class="text-center mb-8 fade-in">
-            <h1 class="text-4xl font-bold mb-3" style="color: var(--text-primary);">
-                Reverse-Engineer YouTube Success Patterns
-            </h1>
-            <p class="text-lg" style="color: var(--text-secondary);">
-                Analyze any YouTube channel and discover their winning strategy
-            </p>
-        </div>
-
         <!-- Channel Input Card -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="section-title">
@@ -277,11 +251,26 @@
         <div id="resultsSection" class="hidden w-full">
             <!-- Tab Navigation -->
             <div class="mb-6 border-b" style="border-color: var(--dark-border);">
-                <div class="flex space-x-1">
+                <div class="flex space-x-1 overflow-x-auto pb-2" style="scrollbar-width: thin; scrollbar-color: var(--dark-border) transparent;">
+                    <style>
+                        .flex.overflow-x-auto::-webkit-scrollbar {
+                            height: 8px;
+                        }
+                        .flex.overflow-x-auto::-webkit-scrollbar-track {
+                            background: transparent;
+                        }
+                        .flex.overflow-x-auto::-webkit-scrollbar-thumb {
+                            background-color: var(--dark-border);
+                            border-radius: 4px;
+                        }
+                        .flex.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+                            background-color: var(--text-muted);
+                        }
+                    </style>
                     <button 
                         onclick="switchTab('general')" 
                         id="tab-general"
-                        class="tab-button active px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        class="tab-button active px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
                         style="color: var(--text-primary); border-bottom: 2px solid var(--linkedin-blue);"
                     >
                         <i class="fas fa-chart-line mr-2"></i>General Overview
@@ -289,7 +278,7 @@
                     <button 
                         onclick="switchTab('insights')" 
                         id="tab-insights"
-                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
                         style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
                     >
                         <i class="fas fa-lightbulb mr-2"></i>Channel Insights
@@ -297,7 +286,7 @@
                     <button 
                         onclick="switchTab('seo')" 
                         id="tab-seo"
-                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
                         style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
                     >
                         <i class="fas fa-search-plus mr-2"></i>SEO Studio
@@ -305,7 +294,7 @@
                     <button 
                         onclick="switchTab('shorts')" 
                         id="tab-shorts"
-                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
                         style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
                     >
                         <i class="fas fa-video mr-2"></i>Short Videos
@@ -313,7 +302,7 @@
                     <button 
                         onclick="switchTab('growth')" 
                         id="tab-growth"
-                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
                         style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
                     >
                         <i class="fas fa-rocket mr-2"></i>Growth Advisor
@@ -321,7 +310,7 @@
                     <button 
                         onclick="switchTab('schedule')" 
                         id="tab-schedule"
-                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
                         style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
                     >
                         <i class="fas fa-calendar-alt mr-2"></i>Upload Schedule
@@ -329,10 +318,82 @@
                     <button 
                         onclick="switchTab('best-times')" 
                         id="tab-best-times"
-                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
                         style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
                     >
                         <i class="fas fa-clock mr-2"></i>Best Upload Times
+                    </button>
+                    <button 
+                        onclick="switchTab('revenue')" 
+                        id="tab-revenue"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-dollar-sign mr-2"></i>Revenue
+                    </button>
+                    <button 
+                        onclick="switchTab('performance')" 
+                        id="tab-performance"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-chart-line mr-2"></i>Performance Analytics
+                    </button>
+                    <button 
+                        onclick="switchTab('video-intelligence')" 
+                        id="tab-video-intelligence"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-video mr-2"></i>Video-Level Intelligence
+                    </button>
+                    <button 
+                        onclick="switchTab('niche-intelligence')" 
+                        id="tab-niche-intelligence"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-tags mr-2"></i>Niche Intelligence
+                    </button>
+                    <button 
+                        onclick="switchTab('monetization-modeling')" 
+                        id="tab-monetization-modeling"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-chart-pie mr-2"></i>Monetization Modeling
+                    </button>
+                    <button 
+                        onclick="switchTab('geographic-intelligence')" 
+                        id="tab-geographic-intelligence"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-globe mr-2"></i>Geographic Intelligence
+                    </button>
+                    <button 
+                        onclick="switchTab('risk-stability')" 
+                        id="tab-risk-stability"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-shield-alt mr-2"></i>Risk & Stability Analysis
+                    </button>
+                    <button 
+                        onclick="switchTab('competitive-intelligence')" 
+                        id="tab-competitive-intelligence"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-chess mr-2"></i>Competitive Intelligence
+                    </button>
+                    <button 
+                        onclick="switchTab('advanced-modeling')" 
+                        id="tab-advanced-modeling"
+                        class="tab-button px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
+                        style="color: var(--text-secondary); border-bottom: 2px solid transparent;"
+                    >
+                        <i class="fas fa-calculator mr-2"></i>Advanced Modeling
                     </button>
                 </div>
             </div>
@@ -432,7 +493,7 @@
                 <div id="topicClusters" class="space-y-4 mb-6"></div>
                 <div class="flex justify-center">
                     <div style="max-width: 600px; max-height: 400px; width: 100%; height: 400px; position: relative;">
-                        <canvas id="topicChart"></canvas>
+                <canvas id="topicChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -446,7 +507,7 @@
                 <div id="engagementAnalysis" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"></div>
                 <div class="flex justify-center">
                     <div style="max-width: 400px; max-height: 400px; width: 100%; height: 400px; position: relative;">
-                        <canvas id="engagementChart"></canvas>
+                <canvas id="engagementChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -460,7 +521,7 @@
                 <div id="shortsLongComparison" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"></div>
                 <div class="flex justify-center">
                     <div style="max-width: 600px; max-height: 400px; width: 100%; height: 400px; position: relative;">
-                        <canvas id="shortsLongChart"></canvas>
+                <canvas id="shortsLongChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -587,7 +648,7 @@
                                 </h4>
                                 <div id="postingFrequencyChart" class="flex justify-center">
                                     <div style="max-width: 300px; max-height: 300px; width: 100%; height: 300px; position: relative;">
-                                        <canvas></canvas>
+                                    <canvas></canvas>
                                     </div>
                                 </div>
                             </div>
@@ -598,7 +659,7 @@
                                 </h4>
                                 <div id="weeklyPatternChart" class="flex justify-center">
                                     <div style="max-width: 500px; max-height: 300px; width: 100%; height: 300px; position: relative;">
-                                        <canvas></canvas>
+                                    <canvas></canvas>
                                     </div>
                                 </div>
                             </div>
@@ -736,14 +797,14 @@
                     <p class="text-sm" style="color: var(--text-muted);">
                         Track views, engagement, keywords, SEO improvements, and more for all your short-form content
                     </p>
-                </div>
+        </div>
 
                 <!-- Loading Status -->
                 <div id="shortsLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
                     <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: #ff0000;"></i>
                     <p class="text-lg" style="color: var(--text-primary);">Loading short videos data...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
-                </div>
+    </div>
 
                 <!-- Short Videos Results -->
                 <div id="shortsVideosContent" class="hidden space-y-6">
@@ -829,8 +890,8 @@
                     </p>
                     <p class="text-sm" style="color: var(--text-muted);">
                         Based on proven strategies from top YouTube creators and growth experts
-                    </p>
-                </div>
+            </p>
+        </div>
 
                 <!-- Loading Status -->
                 <div id="growthLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
@@ -1108,20 +1169,134 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Revenue Tab -->
+            <div id="tab-content-revenue" class="tab-content hidden">
+                <div id="revenueLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating revenue intelligence...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Revenue Content -->
+                <div id="revenueContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Performance Analytics Tab -->
+            <div id="tab-content-performance" class="tab-content hidden">
+                <div id="performanceLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating performance analytics...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Performance Content -->
+                <div id="performanceContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Video-Level Intelligence Tab -->
+            <div id="tab-content-video-intelligence" class="tab-content hidden">
+                <div id="videoIntelligenceLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating video-level intelligence...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Video Intelligence Content -->
+                <div id="videoIntelligenceContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Niche Intelligence Tab -->
+            <div id="tab-content-niche-intelligence" class="tab-content hidden">
+                <div id="nicheIntelligenceLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating niche intelligence...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Niche Intelligence Content -->
+                <div id="nicheIntelligenceContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Monetization Modeling Tab -->
+            <div id="tab-content-monetization-modeling" class="tab-content hidden">
+                <div id="monetizationModelingLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating monetization modeling...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Monetization Modeling Content -->
+                <div id="monetizationModelingContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Geographic Intelligence Tab -->
+            <div id="tab-content-geographic-intelligence" class="tab-content hidden">
+                <div id="geographicIntelligenceLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating geographic intelligence...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Geographic Intelligence Content -->
+                <div id="geographicIntelligenceContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Risk & Stability Analysis Tab -->
+            <div id="tab-content-risk-stability" class="tab-content hidden">
+                <div id="riskStabilityLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating risk and stability analysis...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Risk & Stability Analysis Content -->
+                <div id="riskStabilityContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Competitive Intelligence Tab -->
+            <div id="tab-content-competitive-intelligence" class="tab-content hidden">
+                <div id="competitiveIntelligenceLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating competitive intelligence...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Competitive Intelligence Content -->
+                <div id="competitiveIntelligenceContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Advanced Modeling Tab -->
+            <div id="tab-content-advanced-modeling" class="tab-content hidden">
+                <div id="advancedModelingLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating advanced modeling...</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
+                </div>
+
+                <!-- Advanced Modeling Content -->
+                <div id="advancedModelingContent" class="hidden space-y-6">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
         </div>
     </div>
-
-    <!-- Footer -->
-    <footer class="mt-16 py-8 border-t" style="border-color: var(--dark-border); background-color: var(--dark-surface);">
-        <div class="w-full px-6 text-center">
-            <p style="color: var(--text-secondary);">
-                YouTube Channel Audit & Growth Intelligence System
-            </p>
-            <p class="text-sm mt-2" style="color: var(--text-muted);">
-                Reverse-engineer success patterns from any YouTube channel
-            </p>
-        </div>
-    </footer>
 
     <script>
         // Ensure Chart.js is loaded before app.js
@@ -1134,7 +1309,7 @@
                         console.log('app.js loaded successfully');
                     };
                     script.onerror = function() {
-                        console.warn('Failed to load /static/app.js, trying /app.js');
+                console.warn('Failed to load /static/app.js, trying /app.js');
                         const fallbackScript = document.createElement('script');
                         fallbackScript.src = '/app.js';
                         fallbackScript.onload = function() {
@@ -1155,12 +1330,12 @@
                         } else if (attempts >= maxAttempts) {
                             clearInterval(checkInterval);
                             console.error('Chart.js failed to load after 5 seconds. Loading app.js anyway...');
-                            const script = document.createElement('script');
+                const script = document.createElement('script');
                             script.src = '/static/app.js';
                             script.onload = function() {
                                 console.log('app.js loaded (Chart.js may not be available)');
                             };
-                            document.body.appendChild(script);
+                document.body.appendChild(script);
                         }
                     }, 100);
                 }

@@ -1102,6 +1102,24 @@ function switchTab(tabName) {
         loadUploadSchedule();
     } else if (tabName === 'best-times') {
         loadBestUploadTimes();
+    } else if (tabName === 'revenue') {
+        loadRevenueIntelligence();
+    } else if (tabName === 'performance') {
+        loadPerformanceAnalytics();
+    } else if (tabName === 'video-intelligence') {
+        loadVideoIntelligence();
+    } else if (tabName === 'niche-intelligence') {
+        loadNicheIntelligence();
+    } else if (tabName === 'monetization-modeling') {
+        loadMonetizationModeling();
+    } else if (tabName === 'geographic-intelligence') {
+        loadGeographicIntelligence();
+    } else if (tabName === 'risk-stability') {
+        loadRiskStabilityAnalysis();
+    } else if (tabName === 'competitive-intelligence') {
+        loadCompetitiveIntelligence();
+    } else if (tabName === 'advanced-modeling') {
+        loadAdvancedModeling();
     }
 }
 
@@ -3931,4 +3949,4445 @@ async function loadBestUploadTimes() {
             `;
         }
     }
+}
+
+// Load Revenue Intelligence data
+async function loadRevenueIntelligence() {
+    // Show loading
+    const loadingDiv = document.getElementById('revenueLoading');
+    const contentDiv = document.getElementById('revenueContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/revenue`);
+        if (response.ok) {
+            const data = await response.json();
+            displayRevenueIntelligence(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load revenue intelligence';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Revenue intelligence error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading revenue intelligence</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load revenue intelligence:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading revenue intelligence</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Revenue Intelligence
+function displayRevenueIntelligence(data) {
+    const contentDiv = document.getElementById('revenueContent');
+    if (!contentDiv) return;
+    
+    const revenue = data.revenue_estimates || {};
+    const monetized = data.monetized_views || {};
+    const rpm = data.adjusted_rpm || {};
+    const rpmAnalysis = data.rpm_analysis || {};
+    const metrics = data.revenue_metrics || {};
+    const sensitivity = data.sensitivity_analysis || {};
+    const formatSplit = rpmAnalysis.format_split || {};
+    const videoBreakdown = data.video_revenue_breakdown || [];
+    
+    let html = `
+        <!-- Revenue Estimates Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-dollar-sign mr-2" style="color: var(--linkedin-blue);"></i>
+                Revenue Estimates
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Lifetime Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.lifetime?.estimated || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${formatNumber(monetized.monetized_views || 0)} monetized views</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Monthly Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.monthly?.estimated || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Est. per month</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Weekly Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.weekly?.estimated || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Est. per week</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Daily Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.daily?.estimated || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Est. per day</p>
+                </div>
+            </div>
+            
+            <!-- Revenue Range -->
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Revenue Range Projection</p>
+                <div class="flex items-center justify-between">
+                    <div class="text-center flex-1">
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Low Estimate</p>
+                        <p class="text-lg font-bold" style="color: #f85149;">$${formatNumber(revenue.range?.low || 0)}</p>
+                    </div>
+                    <div class="text-center flex-1 border-l border-r" style="border-color: var(--dark-border);">
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Mid Estimate</p>
+                        <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.range?.mid || 0)}</p>
+                    </div>
+                    <div class="text-center flex-1">
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">High Estimate</p>
+                        <p class="text-lg font-bold" style="color: #3fb950;">$${formatNumber(revenue.range?.high || 0)}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Monetized Views & RPM Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                Monetized Views & RPM Analysis
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Views</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${formatNumber(monetized.total_views || 0)}</p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">Monetized: ${formatNumber(monetized.monetized_views || 0)} (${monetized.monetization_rate || 0}%)</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Non-monetized: ${formatNumber(monetized.non_monetized_views || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Adjusted RPM</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${rpm.final_rpm?.toFixed(2) || '0.00'}</p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">Base RPM: $${rpm.base?.toFixed(2) || '0.00'}</p>
+                </div>
+            </div>
+            
+            <!-- RPM Breakdown -->
+            <div class="p-4 rounded-lg mb-4" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">RPM Multipliers</p>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Country</p>
+                        <p class="font-semibold" style="color: var(--text-primary);">${rpm.country_multiplier?.toFixed(2) || '1.00'}x</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Niche</p>
+                        <p class="font-semibold" style="color: var(--text-primary);">${rpm.niche_multiplier?.toFixed(2) || '1.00'}x</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Length Boost</p>
+                        <p class="font-semibold" style="color: var(--text-primary);">${rpm.length_boost?.toFixed(2) || '1.00'}x</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Engagement</p>
+                        <p class="font-semibold" style="color: var(--text-primary);">${rpm.engagement_adjustment?.toFixed(2) || '1.00'}x</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Seasonal</p>
+                        <p class="font-semibold" style="color: var(--text-primary);">${rpm.seasonal_adjustment?.toFixed(2) || '1.00'}x</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Format Split -->
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Format-Based Revenue Split</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Long-Form Videos</p>
+                        <p class="text-lg font-bold" style="color: var(--text-primary);">$${formatNumber(formatSplit.long_form?.revenue_share || 0)}</p>
+                        <p class="text-xs mt-1" style="color: var(--text-muted);">${formatNumber(formatSplit.long_form?.views || 0)} views (${formatSplit.long_form?.percentage?.toFixed(1) || 0}%)</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Shorts</p>
+                        <p class="text-lg font-bold" style="color: var(--text-primary);">$${formatNumber(formatSplit.shorts?.revenue_share || 0)}</p>
+                        <p class="text-xs mt-1" style="color: var(--text-muted);">${formatNumber(formatSplit.shorts?.views || 0)} views (${formatSplit.shorts?.percentage?.toFixed(1) || 0}%)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue Metrics Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                Revenue Metrics & Analytics
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Confidence Score</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${metrics.confidence_score?.score || 0}/100</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${metrics.confidence_score?.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Volatility Index</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${metrics.volatility_index?.index || 0}/100</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${metrics.volatility_index?.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Rate</p>
+                    <p class="text-2xl font-bold" style="color: ${(metrics.growth_rate?.rate || 0) > 0 ? '#3fb950' : '#f85149'};">
+                        ${(metrics.growth_rate?.rate || 0) > 0 ? '+' : ''}${metrics.growth_rate?.rate?.toFixed(1) || 0}%
+                    </p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${metrics.growth_rate?.trend || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Stability Score</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${metrics.stability_score?.score || 0}/100</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${metrics.stability_score?.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Acceleration</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${metrics.acceleration_indicator?.indicator?.toFixed(1) || 0}%</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${metrics.acceleration_indicator?.status || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Trend Forecast</p>
+                    <p class="text-lg font-bold" style="color: var(--text-primary);">${metrics.trend_forecast?.forecast || 'N/A'}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Confidence: ${metrics.trend_forecast?.confidence || 'N/A'}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Next month: ${(metrics.trend_forecast?.next_month_change || 0) > 0 ? '+' : ''}${metrics.trend_forecast?.next_month_change?.toFixed(1) || 0}%</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sensitivity Analysis Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-sliders-h mr-2" style="color: var(--linkedin-blue);"></i>
+                Revenue Sensitivity Simulator
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">RPM Impact</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">+20% RPM:</span>
+                            <span class="font-semibold" style="color: #3fb950;">+$${formatNumber(sensitivity.rpm_impact?.['+20%'] || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">+10% RPM:</span>
+                            <span class="font-semibold" style="color: #3fb950;">+$${formatNumber(sensitivity.rpm_impact?.['+10%'] || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">-10% RPM:</span>
+                            <span class="font-semibold" style="color: #f85149;">$${formatNumber(sensitivity.rpm_impact?.['-10%'] || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">-20% RPM:</span>
+                            <span class="font-semibold" style="color: #f85149;">$${formatNumber(sensitivity.rpm_impact?.['-20%'] || 0)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Views Impact</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">+20% Views:</span>
+                            <span class="font-semibold" style="color: #3fb950;">+$${formatNumber(sensitivity.views_impact?.['+20%'] || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">+10% Views:</span>
+                            <span class="font-semibold" style="color: #3fb950;">+$${formatNumber(sensitivity.views_impact?.['+10%'] || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">-10% Views:</span>
+                            <span class="font-semibold" style="color: #f85149;">$${formatNumber(sensitivity.views_impact?.['-10%'] || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">-20% Views:</span>
+                            <span class="font-semibold" style="color: #f85149;">$${formatNumber(sensitivity.views_impact?.['-20%'] || 0)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add video revenue breakdown if available
+    if (videoBreakdown.length > 0) {
+        html += `
+            <div class="linkedin-card p-6 mb-6 fade-in">
+                <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                    <i class="fas fa-list mr-2" style="color: var(--linkedin-blue);"></i>
+                    Top Videos Revenue Breakdown
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full" style="color: var(--text-primary);">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--dark-border);">
+                                <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                                <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views</th>
+                                <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Monetized</th>
+                                <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Revenue</th>
+                                <th class="text-center py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+        
+        videoBreakdown.slice(0, 20).forEach((video, index) => {
+            html += `
+                <tr style="border-bottom: 1px solid var(--dark-border);" class="hover:bg-opacity-10" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                    <td class="py-3 px-4 text-sm">${index + 1}. ${escapeHtml(video.title)}</td>
+                    <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views)}</td>
+                    <td class="py-3 px-4 text-sm text-right">${formatNumber(video.monetized_views)}</td>
+                    <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(video.estimated_revenue)}</td>
+                    <td class="py-3 px-4 text-sm text-center">
+                        <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.is_short ? '#f85149' : 'var(--linkedin-blue)'}; color: white;">
+                            ${video.is_short ? 'Short' : 'Long'}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+    
+    contentDiv.innerHTML = html;
+}
+
+// Helper function to format numbers
+function formatNumber(num) {
+    if (num >= 1000000) {
+        return (num / 1000000).toFixed(2) + 'M';
+    } else if (num >= 1000) {
+        return (num / 1000).toFixed(2) + 'K';
+    }
+    return num.toFixed(2);
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Load Performance Analytics data
+async function loadPerformanceAnalytics() {
+    // Show loading
+    const loadingDiv = document.getElementById('performanceLoading');
+    const contentDiv = document.getElementById('performanceContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/performance`);
+        if (response.ok) {
+            const data = await response.json();
+            displayPerformanceAnalytics(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load performance analytics';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Performance analytics error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading performance analytics</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load performance analytics:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading performance analytics</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Performance Analytics
+function displayPerformanceAnalytics(data) {
+    const contentDiv = document.getElementById('performanceContent');
+    if (!contentDiv) return;
+    
+    const viewsTracker = data.total_views_tracker || {};
+    const growthTrend = data.growth_trend || {};
+    const subscriberGrowth = data.subscriber_growth_rate || {};
+    const uploadFreq = data.upload_frequency || {};
+    const viewsPerSub = data.views_per_subscriber || {};
+    const activityScore = data.activity_score || {};
+    const consistency = data.consistency_index || {};
+    const momentum = data.momentum_score || {};
+    const maturity = data.maturity_stage || {};
+    const breakout = data.breakout_probability || {};
+    const summary = data.summary || {};
+    
+    let html = `
+        <!-- Total Views Tracker Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-eye mr-2" style="color: var(--linkedin-blue);"></i>
+                Total Channel Views Tracker
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Views</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${formatNumber(viewsTracker.total_views || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Last 30 Days</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${formatNumber(viewsTracker.views_last_30_days || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Last 90 Days</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${formatNumber(viewsTracker.views_last_90_days || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Last Year</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${formatNumber(viewsTracker.views_last_year || 0)}</p>
+                </div>
+            </div>
+            
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm mb-1" style="color: var(--text-secondary);">30-Day Growth Rate</p>
+                        <p class="text-xl font-bold" style="color: ${(viewsTracker.growth_rate_30d || 0) > 0 ? '#3fb950' : '#f85149'};">
+                            ${(viewsTracker.growth_rate_30d || 0) > 0 ? '+' : ''}${viewsTracker.growth_rate_30d?.toFixed(1) || 0}%
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-sm mb-1" style="color: var(--text-secondary);">Trend</p>
+                        <p class="text-lg font-semibold" style="color: var(--text-primary);">${viewsTracker.trend || 'N/A'}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Growth Trend Monitor Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                Channel Growth Trend Monitor
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Trend</p>
+                    <p class="text-2xl font-bold" style="color: ${growthTrend.direction === 'Up' ? '#3fb950' : growthTrend.direction === 'Down' ? '#f85149' : 'var(--text-primary)'};">
+                        ${growthTrend.trend || 'N/A'}
+                    </p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">Direction: ${growthTrend.direction || 'Unknown'}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Strength: ${growthTrend.strength || 0}/100</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Percentage</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">
+                        ${(growthTrend.growth_percentage || 0) > 0 ? '+' : ''}${growthTrend.growth_percentage?.toFixed(2) || 0}%
+                    </p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">Recent Avg: ${formatNumber(growthTrend.recent_avg_views || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Older Avg: ${formatNumber(growthTrend.older_avg_views || 0)}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Subscriber Growth Rate Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-users mr-2" style="color: var(--linkedin-blue);"></i>
+                Subscriber Growth Rate Tracker
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Subscribers</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${formatNumber(subscriberGrowth.current_subscribers || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Est. Monthly Growth</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${formatNumber(subscriberGrowth.estimated_monthly_growth || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Rate</p>
+                    <p class="text-2xl font-bold" style="color: ${(subscriberGrowth.growth_rate_percentage || 0) > 0 ? '#3fb950' : '#f85149'};">
+                        ${(subscriberGrowth.growth_rate_percentage || 0) > 0 ? '+' : ''}${subscriberGrowth.growth_rate_percentage?.toFixed(2) || 0}%
+                    </p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">Trend: ${subscriberGrowth.trend || 'N/A'}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Conversion: ${subscriberGrowth.conversion_rate?.toFixed(3) || 0}%</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upload Frequency Analyzer Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                Upload Frequency Analyzer
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Frequency Level</p>
+                    <p class="text-xl font-bold" style="color: var(--linkedin-blue);">${uploadFreq.frequency || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Videos/Week</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${uploadFreq.videos_per_week?.toFixed(2) || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Videos/Month</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${uploadFreq.videos_per_month?.toFixed(2) || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Recent (30d)</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${uploadFreq.recent_uploads_30d || 0}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${uploadFreq.trend || 'N/A'}</p>
+                </div>
+            </div>
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm" style="color: var(--text-muted);">
+                    Total Videos: ${uploadFreq.total_videos || 0} | 
+                    Channel Age: ${uploadFreq.channel_age_days || 0} days
+                </p>
+            </div>
+        </div>
+        
+        <!-- Views Per Subscriber Ratio Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-percentage mr-2" style="color: var(--linkedin-blue);"></i>
+                Views Per Subscriber Ratio
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Ratio</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${viewsPerSub.ratio?.toFixed(2) || 0}</p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">views per subscriber</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Status</p>
+                    <p class="text-xl font-bold" style="color: ${viewsPerSub.status === 'Excellent' ? '#3fb950' : viewsPerSub.status === 'Good' ? 'var(--linkedin-blue)' : viewsPerSub.status === 'Average' ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${viewsPerSub.status || 'N/A'}
+                    </p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Views</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${formatNumber(viewsPerSub.total_views || 0)}</p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">Subscribers: ${formatNumber(viewsPerSub.subscriber_count || 0)}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Performance Metrics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <!-- Channel Activity Score -->
+            <div class="linkedin-card p-6 fade-in">
+                <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
+                    <i class="fas fa-bolt mr-2" style="color: var(--linkedin-blue);"></i>
+                    Channel Activity Score
+                </h2>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${activityScore.score || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${activityScore.level || 'N/A'}</p>
+                </div>
+            </div>
+            
+            <!-- Performance Consistency Index -->
+            <div class="linkedin-card p-6 fade-in">
+                <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
+                    <i class="fas fa-chart-area mr-2" style="color: var(--linkedin-blue);"></i>
+                    Performance Consistency Index
+                </h2>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${consistency.score || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${consistency.level || 'N/A'}</p>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">CV: ${consistency.coefficient_of_variation?.toFixed(2) || 'N/A'}</p>
+                </div>
+            </div>
+            
+            <!-- Momentum Score -->
+            <div class="linkedin-card p-6 fade-in">
+                <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
+                    <i class="fas fa-rocket mr-2" style="color: var(--linkedin-blue);"></i>
+                    Momentum Score
+                </h2>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${momentum.score || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${momentum.level || 'N/A'}</p>
+                </div>
+            </div>
+            
+            <!-- Breakout Probability Score -->
+            <div class="linkedin-card p-6 fade-in">
+                <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
+                    <i class="fas fa-star mr-2" style="color: var(--linkedin-blue);"></i>
+                    Breakout Probability Score
+                </h2>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Probability</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${breakout.probability || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${breakout.level || 'N/A'}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Channel Maturity Stage Detector -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-seedling mr-2" style="color: var(--linkedin-blue);"></i>
+                Channel Maturity Stage Detector
+            </h2>
+            
+            <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Stage</p>
+                        <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${maturity.stage || 'Unknown'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Age</p>
+                        <p class="text-xl font-bold" style="color: var(--text-primary);">${maturity.channel_age_days || 0} days</p>
+                    </div>
+                </div>
+                <p class="text-base mb-4" style="color: var(--text-primary);">${maturity.description || 'N/A'}</p>
+                <div class="grid grid-cols-3 gap-4 mt-4">
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Total Videos</p>
+                        <p class="text-lg font-semibold" style="color: var(--text-primary);">${maturity.total_videos || 0}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Subscribers</p>
+                        <p class="text-lg font-semibold" style="color: var(--text-primary);">${formatNumber(maturity.subscriber_count || 0)}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Age (Days)</p>
+                        <p class="text-lg font-semibold" style="color: var(--text-primary);">${maturity.channel_age_days || 0}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Breakout Probability Details -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Breakout Probability Factors
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Upload Consistency</p>
+                    <p class="text-lg font-bold" style="color: var(--text-primary);">${breakout.factors?.upload_consistency || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Momentum</p>
+                    <p class="text-lg font-bold" style="color: var(--text-primary);">${breakout.factors?.momentum || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Engagement</p>
+                    <p class="text-lg font-bold" style="color: var(--text-primary);">${breakout.factors?.engagement || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth</p>
+                    <p class="text-lg font-bold" style="color: var(--text-primary);">${breakout.factors?.growth || 'N/A'}</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+}
+
+// Load Video-Level Intelligence data
+async function loadVideoIntelligence() {
+    // Show loading
+    const loadingDiv = document.getElementById('videoIntelligenceLoading');
+    const contentDiv = document.getElementById('videoIntelligenceContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/video-intelligence`);
+        if (response.ok) {
+            const data = await response.json();
+            displayVideoIntelligence(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load video intelligence';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Video intelligence error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading video intelligence</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load video intelligence:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading video intelligence</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Video-Level Intelligence
+function displayVideoIntelligence(data) {
+    const contentDiv = document.getElementById('videoIntelligenceContent');
+    if (!contentDiv) return;
+    
+    const revenuePerVideo = data.revenue_per_video || {};
+    const performanceRanking = data.performance_ranking || {};
+    const evergreenScores = data.evergreen_scores || {};
+    const viralSpike = data.viral_spike_impact || {};
+    const ageVsRevenue = data.age_vs_revenue_curve || {};
+    const revenueDecay = data.revenue_decay || {};
+    const revenuePerMinute = data.revenue_per_minute || {};
+    const efficiency = data.upload_to_revenue_efficiency || {};
+    const lifecycle = data.lifecycle_value_predictor || {};
+    const performanceByLength = data.performance_by_length || {};
+    
+    let html = `
+        <!-- Summary Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Video Intelligence Summary
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Videos</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${data.total_videos || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Est. Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePerVideo.total_revenue || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Avg Revenue/Video</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePerVideo.average_revenue_per_video || 0)}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue Per Video Estimation -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-dollar-sign mr-2" style="color: var(--linkedin-blue);"></i>
+                1. Revenue Per Video Estimation
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Monetized</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">RPM</th>
+                            <th class="text-center py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (revenuePerVideo.videos || []).slice(0, 20).forEach((video, index) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${index + 1}. ${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views)}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(video.monetized_views)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(video.estimated_revenue)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${video.rpm?.toFixed(2) || '0.00'}</td>
+                <td class="py-3 px-4 text-sm text-center">
+                    <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.is_short ? '#f85149' : 'var(--linkedin-blue)'}; color: white;">
+                        ${video.is_short ? 'Short' : 'Long'}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Video Performance Ranking -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-trophy mr-2" style="color: var(--linkedin-blue);"></i>
+                2. Video Performance Ranking
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Rank</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Engagement</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (performanceRanking.top_performers || []).slice(0, 20).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-bold">#${video.rank}</td>
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views)}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.engagement_rate?.toFixed(2) || 0}%</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.performance_score?.toFixed(1) || 0}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Evergreen Revenue Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-infinity mr-2" style="color: var(--linkedin-blue);"></i>
+                3. Evergreen Revenue Score
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Evergreen Score</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${evergreenScores.average_score?.toFixed(1) || 0}/100</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Age (Days)</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views/Day</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Score</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Monthly</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (evergreenScores.evergreen_videos || []).slice(0, 15).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.age_days || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.recent_views_per_day?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.evergreen_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.estimated_monthly_revenue || 0)}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Viral Spike Revenue Impact -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-fire mr-2" style="color: var(--linkedin-blue);"></i>
+                4. Viral Spike Revenue Impact
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Viral Videos Count</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${viralSpike.viral_count || 0}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Spike Revenue</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(viralSpike.total_spike_revenue || 0)}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views/Day</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Spike Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Total Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Viral Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (viralSpike.viral_videos || []).slice(0, 15).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views_per_day || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: #f85149;">$${formatNumber(video.spike_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.viral_score || 0}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Video Age vs Revenue Curve -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-area mr-2" style="color: var(--linkedin-blue);"></i>
+                5. Video Age vs Revenue Curve
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    `;
+    
+    const ageBuckets = ageVsRevenue.age_buckets || {};
+    for (const [bucket, data] of Object.entries(ageBuckets)) {
+        html += `
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-xs mb-2" style="color: var(--text-secondary);">${bucket}</p>
+                <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(data.avg_revenue || 0)}</p>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">${data.video_count || 0} videos</p>
+            </div>
+        `;
+    }
+    
+    html += `
+            </div>
+            ${(ageVsRevenue.insights || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Insights:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${ageVsRevenue.insights.map(insight => `<li class="text-sm" style="color: var(--text-primary);">${insight}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Revenue Decay Analysis -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                6. Revenue Decay Analysis
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Decay Rate</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${revenueDecay.average_decay_rate?.toFixed(1) || 0}%</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Age (Days)</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views/Day</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Decay Rate</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (revenueDecay.decay_analysis || []).slice(0, 15).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.age_days || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.views_per_day?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: ${video.decay_rate < 30 ? '#f85149' : video.decay_rate < 60 ? 'var(--warning-yellow)' : '#3fb950'};">
+                    ${video.decay_rate?.toFixed(1) || 0}%
+                </td>
+                <td class="py-3 px-4 text-sm text-right">${video.decay_category || 'N/A'}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Revenue Per Minute of Content -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-clock mr-2" style="color: var(--linkedin-blue);"></i>
+                7. Revenue Per Minute of Content
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall Average</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${revenuePerMinute.overall_average?.toFixed(2) || 0}/min</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+    `;
+    
+    const categoryAverages = revenuePerMinute.category_averages || {};
+    for (const [category, avg] of Object.entries(categoryAverages)) {
+        html += `
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-xs mb-2" style="color: var(--text-secondary);">${category}</p>
+                <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${avg.toFixed(2)}/min</p>
+            </div>
+        `;
+    }
+    
+    html += `
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Duration</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">$/Min</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (revenuePerMinute.top_videos || []).slice(0, 15).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.duration_minutes?.toFixed(1) || 0} min</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${video.revenue_per_minute?.toFixed(2) || 0}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Upload-to-Revenue Efficiency Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                8. Upload-to-Revenue Efficiency Score
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Efficiency</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${efficiency.average_efficiency?.toFixed(1) || 0}/100</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Age (Days)</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Revenue/Day</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Efficiency</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (efficiency.efficiency_scores || []).slice(0, 15).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.age_days || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">$${video.revenue_per_day?.toFixed(2) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.efficiency_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">
+                    <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.efficiency_level === 'High' ? '#3fb950' : video.efficiency_level === 'Medium' ? 'var(--warning-yellow)' : '#f85149'}; color: white;">
+                        ${video.efficiency_level || 'N/A'}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Content Lifecycle Value Predictor -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-crystal-ball mr-2" style="color: var(--linkedin-blue);"></i>
+                9. Content Lifecycle Value Predictor
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Predicted Lifecycle Value</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(lifecycle.total_predicted_value || 0)}</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Current</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">90d Predicted</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">1y Predicted</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Total Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (lifecycle.predictions || []).slice(0, 15).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.current_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.predicted_90d_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.predicted_1y_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(video.total_lifecycle_value || 0)}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Performance Per Video Length Analysis -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-ruler mr-2" style="color: var(--linkedin-blue);"></i>
+                10. Performance Per Video Length Analysis
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Length</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${performanceByLength.best_performing_length || 'N/A'}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+    `;
+    
+    const lengthCategories = performanceByLength.length_categories || {};
+    for (const [category, data] of Object.entries(lengthCategories)) {
+        html += `
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">${category}</p>
+                <p class="text-lg font-bold mb-2" style="color: var(--linkedin-blue);">$${formatNumber(data.avg_revenue || 0)}</p>
+                <p class="text-xs mb-1" style="color: var(--text-muted);">Avg Views: ${formatNumber(data.avg_views || 0)}</p>
+                <p class="text-xs" style="color: var(--text-muted);">Videos: ${data.video_count || 0}</p>
+            </div>
+        `;
+    }
+    
+    html += `
+            </div>
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+}
+
+// Load Niche Intelligence data
+async function loadNicheIntelligence() {
+    // Show loading
+    const loadingDiv = document.getElementById('nicheIntelligenceLoading');
+    const contentDiv = document.getElementById('nicheIntelligenceContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/niche-intelligence`);
+        if (response.ok) {
+            const data = await response.json();
+            displayNicheIntelligence(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load niche intelligence';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Niche intelligence error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading niche intelligence</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load niche intelligence:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading niche intelligence</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Niche Intelligence
+function displayNicheIntelligence(data) {
+    const contentDiv = document.getElementById('nicheIntelligenceContent');
+    if (!contentDiv) return;
+    
+    const nicheDetection = data.niche_detection || {};
+    const topicRevenue = data.topic_revenue_mapping || {};
+    const keywordRevenue = data.keyword_revenue_predictor || {};
+    const clusterRevenue = data.cluster_revenue_analysis || {};
+    const titlePatterns = data.title_pattern_analysis || {};
+    const thumbnailImpact = data.thumbnail_impact_score || {};
+    const consistency = data.content_consistency_score || {};
+    const trendAdoption = data.trend_adoption_index || {};
+    const saturationRisk = data.saturation_risk_score || {};
+    const replicableFormula = data.replicable_formula || {};
+    
+    let html = `
+        <!-- Summary Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Niche Intelligence Summary
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Niche</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${nicheDetection.primary_niche?.charAt(0).toUpperCase() + nicheDetection.primary_niche?.slice(1) || 'Unknown'}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Confidence: ${nicheDetection.confidence?.toFixed(1) || 0}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Content Consistency</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${consistency.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${consistency.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Saturation Risk</p>
+                    <p class="text-2xl font-bold" style="color: ${saturationRisk.risk === 'High' ? '#f85149' : saturationRisk.risk === 'Medium' ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${saturationRisk.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${saturationRisk.risk || 'N/A'}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI Niche Detection Engine -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-brain mr-2" style="color: var(--linkedin-blue);"></i>
+                1. AI Niche Detection Engine
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Niche</p>
+                        <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">
+                            ${nicheDetection.primary_niche?.charAt(0).toUpperCase() + nicheDetection.primary_niche?.slice(1) || 'Unknown'}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Confidence</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${nicheDetection.confidence?.toFixed(1) || 0}%</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    `;
+    
+    const nicheScores = nicheDetection.niche_scores || {};
+    for (const [niche, score] of Object.entries(nicheScores).slice(0, 6)) {
+        html += `
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">${niche.charAt(0).toUpperCase() + niche.slice(1)}</p>
+                <p class="text-xl font-bold" style="color: var(--linkedin-blue);">${score.toFixed(1)}%</p>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">${nicheDetection.niche_video_counts?.[niche] || 0} videos</p>
+            </div>
+        `;
+    }
+    
+    html += `
+            </div>
+        </div>
+        
+        <!-- Topic-to-Revenue Mapping -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-map-marked-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                2. Topic-to-Revenue Mapping
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Topic</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${topicRevenue.best_performing_topic || 'N/A'}</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Topic</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Videos</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Total Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Avg Revenue/Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Avg Views</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    const topicMap = topicRevenue.topic_revenue_map || {};
+    for (const [topic, data] of Object.entries(topicMap)) {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">${topic}</td>
+                <td class="py-3 px-4 text-sm text-right">${data.video_count || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(data.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(data.avg_revenue_per_video || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(data.avg_views_per_video || 0)}</td>
+            </tr>
+        `;
+    }
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Keyword Revenue Predictor -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-key mr-2" style="color: var(--linkedin-blue);"></i>
+                3. Keyword Revenue Predictor
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Keyword</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Videos</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Avg Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Predicted Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Potential</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (keywordRevenue.top_keywords || []).slice(0, 20).forEach((keyword) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">${escapeHtml(keyword.keyword)}</td>
+                <td class="py-3 px-4 text-sm text-right">${keyword.video_count || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(keyword.avg_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(keyword.predicted_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">
+                    <span class="px-2 py-1 rounded text-xs" style="background-color: ${keyword.revenue_potential === 'High' ? '#3fb950' : keyword.revenue_potential === 'Medium' ? 'var(--warning-yellow)' : '#f85149'}; color: white;">
+                        ${keyword.revenue_potential || 'N/A'}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Content Cluster Revenue Analysis -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-project-diagram mr-2" style="color: var(--linkedin-blue);"></i>
+                4. Content Cluster Revenue Analysis
+            </h2>
+            ${clusterRevenue.best_cluster ? `
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Cluster</p>
+                <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${clusterRevenue.best_cluster.cluster_name || 'N/A'}</p>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">$${formatNumber(clusterRevenue.best_cluster.total_revenue || 0)} total revenue</p>
+            </div>
+            ` : ''}
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Cluster</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Videos</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Total Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Avg Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Avg Views</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (clusterRevenue.clusters || []).slice(0, 15).forEach((cluster) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(cluster.cluster_name)}</td>
+                <td class="py-3 px-4 text-sm text-right">${cluster.video_count || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(cluster.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(cluster.avg_revenue_per_video || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(cluster.avg_views_per_video || 0)}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Title Pattern Performance Analyzer -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-heading mr-2" style="color: var(--linkedin-blue);"></i>
+                5. Title Pattern Performance Analyzer
+            </h2>
+            ${titlePatterns.best_pattern ? `
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Pattern</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${titlePatterns.best_pattern.pattern || 'N/A'}</p>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">Performance Score: ${titlePatterns.best_pattern.performance_score?.toFixed(1) || 0}</p>
+            </div>
+            ` : ''}
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Pattern</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Videos</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Total Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Avg Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (titlePatterns.patterns || []).forEach((pattern) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">${pattern.pattern}</td>
+                <td class="py-3 px-4 text-sm text-right">${pattern.video_count || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(pattern.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(pattern.avg_revenue_per_video || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${pattern.performance_score?.toFixed(1) || 0}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Thumbnail Impact Proxy Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-image mr-2" style="color: var(--linkedin-blue);"></i>
+                6. Thumbnail Impact Proxy Score
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Score</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${thumbnailImpact.average_score?.toFixed(1) || 0}/100</p>
+                    </div>
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">High Performing</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${thumbnailImpact.high_performing_count || 0}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Video</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Views</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Engagement</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Thumbnail Score</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (thumbnailImpact.video_scores || []).slice(0, 15).forEach((video) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">${video.engagement_rate?.toFixed(2) || 0}%</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.thumbnail_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">
+                    <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.score_level === 'High' ? '#3fb950' : video.score_level === 'Medium' ? 'var(--warning-yellow)' : '#f85149'}; color: white;">
+                        ${video.score_level || 'N/A'}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Content Consistency Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-link mr-2" style="color: var(--linkedin-blue);"></i>
+                7. Content Consistency Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall Score</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${consistency.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${consistency.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Title Consistency</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${consistency.title_consistency?.toFixed(1) || 0}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Niche Consistency</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${consistency.niche_consistency?.toFixed(1) || 0}%</p>
+                </div>
+            </div>
+            ${(consistency.common_words || []).length > 0 ? `
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2 font-semibold" style="color: var(--text-secondary);">Common Words:</p>
+                <div class="flex flex-wrap gap-2">
+                    ${consistency.common_words.map(word => `
+                        <span class="px-3 py-1 rounded-full text-xs" style="background-color: var(--linkedin-blue); color: white;">
+                            ${escapeHtml(word)}
+                        </span>
+                    `).join('')}
+                </div>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Trend Adoption Speed Index -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                8. Trend Adoption Speed Index
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Adoption Index</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${trendAdoption.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${trendAdoption.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">New Topics</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${trendAdoption.new_topics_count || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Adoption Rate</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${trendAdoption.adoption_rate?.toFixed(1) || 0}%</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content Saturation Risk Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                9. Content Saturation Risk Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Saturation Score</p>
+                    <p class="text-3xl font-bold" style="color: ${saturationRisk.risk === 'High' ? '#f85149' : saturationRisk.risk === 'Medium' ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${saturationRisk.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${saturationRisk.risk || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Similarity Ratio</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${saturationRisk.similarity_ratio?.toFixed(1) || 0}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Performance Decline</p>
+                    <p class="text-2xl font-bold" style="color: ${(saturationRisk.performance_decline || 0) > 0 ? '#f85149' : '#3fb950'};">
+                        ${(saturationRisk.performance_decline || 0) > 0 ? '-' : '+'}${Math.abs(saturationRisk.performance_decline || 0).toFixed(1)}%
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Replicable Content Formula Detector -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-magic mr-2" style="color: var(--linkedin-blue);"></i>
+                10. Replicable Content Formula Detector
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Replicability Score</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${replicableFormula.replicability_score?.toFixed(1) || 0}/100</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Formulas Detected</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${replicableFormula.formulas?.length || 0}</p>
+                    </div>
+                </div>
+            </div>
+    `;
+    
+    if (replicableFormula.detected && replicableFormula.formulas && replicableFormula.formulas.length > 0) {
+        html += `<div class="space-y-4">`;
+        
+        replicableFormula.formulas.forEach((formula) => {
+            html += `
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <div class="flex items-start justify-between mb-2">
+                        <div>
+                            <p class="text-sm font-semibold mb-1" style="color: var(--text-secondary);">${formula.type || 'Pattern'}</p>
+                            <p class="text-base" style="color: var(--text-primary);">${escapeHtml(formula.pattern || 'N/A')}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">Confidence</p>
+                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${formula.confidence?.toFixed(0) || 0}%</p>
+                        </div>
+                    </div>
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">Applied in ${formula.applied_in || 0} top-performing videos</p>
+                </div>
+            `;
+        });
+        
+        html += `</div>`;
+    } else {
+        html += `
+            <div class="p-4 rounded-lg text-center" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm" style="color: var(--text-muted);">No replicable formulas detected. Need more data to identify patterns.</p>
+            </div>
+        `;
+    }
+    
+    html += `
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+}
+
+// Load Monetization Modeling data
+async function loadMonetizationModeling() {
+    // Show loading
+    const loadingDiv = document.getElementById('monetizationModelingLoading');
+    const contentDiv = document.getElementById('monetizationModelingContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/monetization-modeling`);
+        if (response.ok) {
+            const data = await response.json();
+            displayMonetizationModeling(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load monetization modeling';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Monetization modeling error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading monetization modeling</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load monetization modeling:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading monetization modeling</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Monetization Modeling
+function displayMonetizationModeling(data) {
+    const contentDiv = document.getElementById('monetizationModelingContent');
+    if (!contentDiv) return;
+    
+    const ltv = data.subscriber_lifetime_value || {};
+    const revenuePer1k = data.revenue_per_1000_subscribers || {};
+    const efficiency = data.monetization_efficiency_index || {};
+    const revenuePerUpload = data.revenue_per_upload_metric || {};
+    const compounding = data.revenue_compounding_rate || {};
+    const scaling = data.scaling_potential_score || {};
+    const uploadImpact = data.upload_impact_curve || {};
+    const acceleration = data.performance_acceleration_indicator || {};
+    const correlation = data.growth_revenue_correlation || {};
+    const projection = data.long_term_projection || {};
+    
+    let html = `
+        <!-- Summary Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Monetization Modeling Summary
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Subscriber LTV</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(ltv.estimated_ltv || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Efficiency Index</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${efficiency.index?.toFixed(1) || 0}/100</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Scaling Potential</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${scaling.score?.toFixed(1) || 0}/100</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Subscriber Lifetime Value -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-user-tie mr-2" style="color: var(--linkedin-blue);"></i>
+                1. Subscriber Lifetime Value (Estimated)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Estimated LTV</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(ltv.estimated_ltv || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${ltv.currency || 'USD'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Monthly Revenue/Sub</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">$${formatNumber(ltv.monthly_revenue_per_subscriber || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Retention Period</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${ltv.estimated_retention_months || 0} months</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Revenue/Subscriber</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">$${formatNumber(ltv.revenue_per_subscriber || 0)}</p>
+                </div>
+            </div>
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-xs" style="color: var(--text-muted);">Method: ${ltv.method || 'N/A'}</p>
+            </div>
+        </div>
+        
+        <!-- Revenue Per 1,000 Subscribers -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-users mr-2" style="color: var(--linkedin-blue);"></i>
+                2. Revenue Per 1,000 Subscribers
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Revenue Per 1K</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePer1k.revenue_per_1k || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Monthly Per 1K</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">$${formatNumber(revenuePer1k.monthly_revenue_per_1k || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Performance</p>
+                    <p class="text-xl font-bold" style="color: ${revenuePer1k.performance_level === 'Excellent' ? '#3fb950' : revenuePer1k.performance_level === 'Good' ? 'var(--linkedin-blue)' : 'var(--warning-yellow)'};">
+                        ${revenuePer1k.performance_level || 'N/A'}
+                    </p>
+                </div>
+            </div>
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm" style="color: var(--text-muted);">
+                    Benchmark: $${revenuePer1k.benchmark_low || 0} - $${revenuePer1k.benchmark_high || 0} per 1K subscribers/month
+                </p>
+            </div>
+        </div>
+        
+        <!-- Monetization Efficiency Index -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                3. Monetization Efficiency Index
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Efficiency Index</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${efficiency.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${efficiency.level || 'N/A'}</p>
+                </div>
+                <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Component Scores</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Views Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${efficiency.components?.views_score?.toFixed(1) || 0}/40</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Upload Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${efficiency.components?.upload_score?.toFixed(1) || 0}/30</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Engagement Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${efficiency.components?.engagement_score?.toFixed(1) || 0}/30</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue Per Upload Metric -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-upload mr-2" style="color: var(--linkedin-blue);"></i>
+                4. Revenue Per Upload Metric
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Revenue/Upload</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePerUpload.revenue_per_upload || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Recent Revenue/Upload</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">$${formatNumber(revenuePerUpload.recent_revenue_per_upload || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${revenuePerUpload.trend || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Uploads</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${revenuePerUpload.total_uploads || 0}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Total: $${formatNumber(revenuePerUpload.total_revenue || 0)}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue Compounding Rate -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                5. Revenue Compounding Rate
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Compounding Rate</p>
+                    <p class="text-3xl font-bold" style="color: ${(compounding.rate || 0) > 0 ? '#3fb950' : '#f85149'};">
+                        ${(compounding.rate || 0) > 0 ? '+' : ''}${compounding.rate?.toFixed(2) || 0}%
+                    </p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${compounding.trend || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(compounding.current_revenue || 0)}</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Projected 6 Months</p>
+                    <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(compounding.projected_6m || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Projected 12 Months</p>
+                    <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(compounding.projected_12m || 0)}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Channel Scaling Potential Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-rocket mr-2" style="color: var(--linkedin-blue);"></i>
+                6. Channel Scaling Potential Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Scaling Potential</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${scaling.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${scaling.level || 'N/A'}</p>
+                </div>
+                <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Key Factors</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Upload Consistency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${scaling.factors?.upload_consistency || 'N/A'}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Revenue Growth:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${scaling.factors?.revenue_growth || 'N/A'}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Engagement Quality:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${scaling.factors?.engagement_quality || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upload Impact on Revenue Curve -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-area mr-2" style="color: var(--linkedin-blue);"></i>
+                7. Upload Impact on Revenue Curve
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Correlation Coefficient</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${uploadImpact.correlation_coefficient?.toFixed(3) || 0}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Avg Revenue/Upload</p>
+                        <p class="text-xl font-bold" style="color: var(--text-primary);">$${formatNumber(uploadImpact.average_revenue_per_upload || 0)}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Period</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Videos</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Total Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Revenue/Upload</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (uploadImpact.curve_data || []).forEach((period) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">Period ${period.period || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">${period.video_count || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(period.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${formatNumber(period.revenue_per_upload || 0)}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+            ${(uploadImpact.insights || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Insights:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${uploadImpact.insights.map(insight => `<li class="text-sm" style="color: var(--text-primary);">${insight}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Performance Acceleration Indicator -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                8. Performance Acceleration Indicator
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Acceleration Indicator</p>
+                    <p class="text-3xl font-bold" style="color: ${(acceleration.indicator || 0) > 0 ? '#3fb950' : '#f85149'};">
+                        ${(acceleration.indicator || 0) > 0 ? '+' : ''}${acceleration.indicator?.toFixed(1) || 0}
+                    </p>
+                    <p class="text-lg font-semibold mt-2" style="color: var(--text-primary);">${acceleration.status || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Acceleration Rate</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">
+                        ${(acceleration.acceleration_rate || 0) > 0 ? '+' : ''}${acceleration.acceleration_rate?.toFixed(2) || 0}%
+                    </p>
+                    <div class="mt-3 space-y-1">
+                        <p class="text-xs" style="color: var(--text-muted);">Recent Avg: ${formatNumber(acceleration.recent_avg_views || 0)}</p>
+                        <p class="text-xs" style="color: var(--text-muted);">Older Avg: ${formatNumber(acceleration.older_avg_views || 0)}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Growth vs Revenue Correlation Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-project-diagram mr-2" style="color: var(--linkedin-blue);"></i>
+                9. Growth vs Revenue Correlation Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Correlation Score</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${correlation.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${correlation.correlation || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Coefficient</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${correlation.correlation_coefficient?.toFixed(3) || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Avg Growth Rates</p>
+                    <p class="text-sm" style="color: var(--text-muted);">Views: ${(correlation.views_growth_avg || 0) > 0 ? '+' : ''}${correlation.views_growth_avg?.toFixed(1) || 0}%</p>
+                    <p class="text-sm" style="color: var(--text-muted);">Revenue: ${(correlation.revenue_growth_avg || 0) > 0 ? '+' : ''}${correlation.revenue_growth_avg?.toFixed(1) || 0}%</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Long-Term Revenue Projection -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-crystal-ball mr-2" style="color: var(--linkedin-blue);"></i>
+                10. Long-Term Revenue Projection (3-12 Months)
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Monthly Revenue</p>
+                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.current_monthly_revenue || 0)}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Rate</p>
+                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">
+                            ${(projection.growth_rate_percentage || 0) > 0 ? '+' : ''}${projection.growth_rate_percentage?.toFixed(2) || 0}%
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Conservative Scenario</p>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">3 Months</p>
+                            <p class="text-lg font-bold" style="color: var(--text-primary);">$${formatNumber(projection.projections?.['3_months_conservative'] || 0)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">6 Months</p>
+                            <p class="text-lg font-bold" style="color: var(--text-primary);">$${formatNumber(projection.projections?.['6_months_conservative'] || 0)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">12 Months</p>
+                            <p class="text-lg font-bold" style="color: var(--text-primary);">$${formatNumber(projection.projections?.['12_months_conservative'] || 0)}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Moderate Scenario</p>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">3 Months</p>
+                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.projections?.['3_months_moderate'] || 0)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">6 Months</p>
+                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.projections?.['6_months_moderate'] || 0)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">12 Months</p>
+                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.projections?.['12_months_moderate'] || 0)}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Optimistic Scenario</p>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">3 Months</p>
+                            <p class="text-lg font-bold" style="color: #3fb950;">$${formatNumber(projection.projections?.['3_months_optimistic'] || 0)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">6 Months</p>
+                            <p class="text-lg font-bold" style="color: #3fb950;">$${formatNumber(projection.projections?.['6_months_optimistic'] || 0)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">12 Months</p>
+                            <p class="text-lg font-bold" style="color: #3fb950;">$${formatNumber(projection.projections?.['12_months_optimistic'] || 0)}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2 font-semibold" style="color: var(--text-secondary);">Total Projected Revenue (Conservative)</p>
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">3 Months Total</p>
+                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.total_projected?.['3_months'] || 0)}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">6 Months Total</p>
+                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.total_projected?.['6_months'] || 0)}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">12 Months Total</p>
+                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.total_projected?.['12_months'] || 0)}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+}
+
+// Load Geographic Intelligence data
+async function loadGeographicIntelligence() {
+    // Show loading
+    const loadingDiv = document.getElementById('geographicIntelligenceLoading');
+    const contentDiv = document.getElementById('geographicIntelligenceContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/geographic-intelligence`);
+        if (response.ok) {
+            const data = await response.json();
+            displayGeographicIntelligence(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load geographic intelligence';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Geographic intelligence error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading geographic intelligence</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load geographic intelligence:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading geographic intelligence</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Geographic Intelligence
+function displayGeographicIntelligence(data) {
+    const contentDiv = document.getElementById('geographicIntelligenceContent');
+    if (!contentDiv) return;
+    
+    const geoRPM = data.geo_weighted_rpm || {};
+    const primaryMarket = data.primary_market_revenue || {};
+    const highValueMarkets = data.high_value_markets || {};
+    const sensitivity = data.geo_sensitivity_score || {};
+    const language = data.language_audience_inference || {};
+    const expansion = data.expansion_opportunity_score || {};
+    const regional = data.regional_benchmark || {};
+    const multipliers = data.country_multipliers || {};
+    const international = data.international_growth_index || {};
+    const dependency = data.market_dependency_risk || {};
+    
+    let html = `
+        <!-- Summary Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Geographic Intelligence Summary
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Geo-Weighted RPM</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${geoRPM.weighted_rpm?.toFixed(2) || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Market</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${primaryMarket.primary_market || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">International Growth</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${international.index?.toFixed(1) || 0}/100</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Geo-Weighted RPM Engine -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-map-marked-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                1. Geo-Weighted RPM Engine
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Geo-Weighted RPM</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${geoRPM.weighted_rpm?.toFixed(2) || 0}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">vs Standard: $${geoRPM.standard_rpm?.toFixed(2) || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Difference</p>
+                    <p class="text-2xl font-bold" style="color: ${(geoRPM.difference_percentage || 0) > 0 ? '#3fb950' : '#f85149'};">
+                        ${(geoRPM.difference_percentage || 0) > 0 ? '+' : ''}${geoRPM.difference_percentage?.toFixed(2) || 0}%
+                    </p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Geo-Weighted Revenue: $${formatNumber(geoRPM.geo_weighted_revenue || 0)}</p>
+                </div>
+            </div>
+            <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2 font-semibold" style="color: var(--text-secondary);">Estimated Distribution:</p>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+    `;
+    
+    const distribution = geoRPM.estimated_distribution || {};
+    for (const [country, share] of Object.entries(distribution)) {
+        html += `
+            <div class="text-center">
+                <p class="text-xs" style="color: var(--text-muted);">${country}</p>
+                <p class="text-sm font-semibold" style="color: var(--text-primary);">${(share * 100).toFixed(1)}%</p>
+            </div>
+        `;
+    }
+    
+    html += `
+                </div>
+            </div>
+        </div>
+        
+        <!-- Primary Market Revenue Estimator -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-flag mr-2" style="color: var(--linkedin-blue);"></i>
+                2. Primary Market Revenue Estimator
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Market</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${primaryMarket.primary_market || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Market Share</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">${primaryMarket.market_share?.toFixed(1) || 0}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Estimated RPM</p>
+                    <p class="text-2xl font-bold" style="color: var(--text-primary);">$${primaryMarket.rpm?.toFixed(2) || 0}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Estimated Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(primaryMarket.estimated_revenue || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${primaryMarket.revenue_percentage?.toFixed(1) || 0}% of total</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- High-Value Market Detection -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-star mr-2" style="color: var(--linkedin-blue);"></i>
+                3. High-Value Market Detection
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Total High-Value Revenue</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(highValueMarkets.total_high_value_revenue || 0)}</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Country</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">RPM Multiplier</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Estimated RPM</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Revenue</th>
+                            <th class="text-center py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Tier</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (highValueMarkets.high_value_markets || []).forEach((market) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">${market.country}</td>
+                <td class="py-3 px-4 text-sm text-right">${market.rpm_multiplier?.toFixed(3) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">$${market.estimated_rpm?.toFixed(2) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(market.estimated_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-center">
+                    <span class="px-2 py-1 rounded text-xs" style="background-color: ${market.value_tier === 'Tier 1' ? '#3fb950' : market.value_tier === 'Tier 2' ? 'var(--linkedin-blue)' : 'var(--warning-yellow)'}; color: white;">
+                        ${market.value_tier || 'N/A'}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Geo-Based Revenue Sensitivity Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                4. Geo-Based Revenue Sensitivity Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Sensitivity Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${sensitivity.score >= 70 ? '#f85149' : sensitivity.score >= 40 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${sensitivity.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${sensitivity.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">RPM Scenarios</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Current RPM:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${sensitivity.current_rpm?.toFixed(2) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Worst Case:</span>
+                            <span class="font-semibold" style="color: #f85149;">$${sensitivity.worst_case_rpm?.toFixed(2) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Best Case:</span>
+                            <span class="font-semibold" style="color: #3fb950;">$${sensitivity.best_case_rpm?.toFixed(2) || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Language-Based Audience Inference -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-language mr-2" style="color: var(--linkedin-blue);"></i>
+                5. Language-Based Audience Inference
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Language</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${language.primary_language || 'Unknown'}</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Language</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Share</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Views</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. RPM</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (language.language_revenue || []).forEach((lang) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">${lang.language}</td>
+                <td class="py-3 px-4 text-sm text-right">${lang.estimated_share?.toFixed(1) || 0}%</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(lang.estimated_views || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">$${lang.estimated_rpm?.toFixed(2) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(lang.estimated_revenue || 0)}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Market Expansion Opportunity Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-expand-arrows-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                6. Market Expansion Opportunity Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Opportunity Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${expansion.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${expansion.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Key Factors</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Market Concentration:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${expansion.factors?.market_concentration?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Untapped Markets:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${expansion.factors?.untapped_high_value_markets || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Growth Potential:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${expansion.factors?.growth_potential || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(expansion.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${expansion.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Regional Revenue Benchmark -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-globe-americas mr-2" style="color: var(--linkedin-blue);"></i>
+                7. Regional Revenue Benchmark
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm mb-2" style="color: var(--text-secondary);">Top Region</p>
+                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${regional.top_region || 'N/A'}</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Region</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Countries</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. RPM</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Views</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. Revenue</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (regional.regions || []).forEach((region) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">${region.region}</td>
+                <td class="py-3 px-4 text-sm text-right">${region.countries_count || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">$${region.estimated_rpm?.toFixed(2) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">${formatNumber(region.estimated_views || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(region.estimated_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right">${region.revenue_percentage?.toFixed(1) || 0}%</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Country Revenue Multiplier Database -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-database mr-2" style="color: var(--linkedin-blue);"></i>
+                8. Country Revenue Multiplier Database
+            </h2>
+            <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Total Countries</p>
+                        <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${multipliers.total_countries || 0}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Tier 1</p>
+                        <p class="text-lg font-bold" style="color: #3fb950;">${multipliers.tier_distribution?.tier_1 || 0}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Tier 2</p>
+                        <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${multipliers.tier_distribution?.tier_2 || 0}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--text-muted);">Tier 3</p>
+                        <p class="text-lg font-bold" style="color: var(--warning-yellow);">${multipliers.tier_distribution?.tier_3 || 0}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full" style="color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--dark-border);">
+                            <th class="text-left py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Country</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Multiplier</th>
+                            <th class="text-right py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Est. RPM</th>
+                            <th class="text-center py-3 px-4 text-sm font-semibold" style="color: var(--text-secondary);">Tier</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    `;
+    
+    (multipliers.countries || []).slice(0, 30).forEach((country) => {
+        html += `
+            <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
+                <td class="py-3 px-4 text-sm font-semibold">${country.country}</td>
+                <td class="py-3 px-4 text-sm text-right">${country.rpm_multiplier?.toFixed(3) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right">$${country.estimated_rpm?.toFixed(2) || 0}</td>
+                <td class="py-3 px-4 text-sm text-center">
+                    <span class="px-2 py-1 rounded text-xs" style="background-color: ${country.tier === 'Tier 1' ? '#3fb950' : country.tier === 'Tier 2' ? 'var(--linkedin-blue)' : country.tier === 'Tier 3' ? 'var(--warning-yellow)' : '#f85149'}; color: white;">
+                        ${country.tier || 'N/A'}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- International Growth Potential Index -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-rocket mr-2" style="color: var(--linkedin-blue);"></i>
+                9. International Growth Potential Index
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Index</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${international.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${international.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Key Metrics</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">International Share:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${international.factors?.international_share?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">High-Value Penetration:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${international.factors?.high_value_penetration?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Language Diversity:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${international.factors?.language_diversity || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Regional Coverage:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${international.factors?.regional_coverage || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(international.growth_opportunities || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Growth Opportunities:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${international.growth_opportunities.map(opp => `<li class="text-sm" style="color: var(--text-primary);">${opp}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Market Dependency Risk Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-shield-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                10. Market Dependency Risk Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Risk Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${dependency.score >= 70 ? '#f85149' : dependency.score >= 50 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${dependency.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${dependency.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Risk Factors</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Concentration Risk:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${dependency.risk_factors?.concentration_risk?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Value Risk:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${dependency.risk_factors?.value_risk?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Diversity Risk:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${dependency.risk_factors?.diversity_risk?.toFixed(1) || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(dependency.mitigation_strategies || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Mitigation Strategies:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${dependency.mitigation_strategies.map(strategy => `<li class="text-sm" style="color: var(--text-primary);">${strategy}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+}
+
+// Load Risk & Stability Analysis data
+async function loadRiskStabilityAnalysis() {
+    // Show loading
+    const loadingDiv = document.getElementById('riskStabilityLoading');
+    const contentDiv = document.getElementById('riskStabilityContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/risk-stability`);
+        if (response.ok) {
+            const data = await response.json();
+            displayRiskStabilityAnalysis(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load risk and stability analysis';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Risk and stability analysis error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading risk and stability analysis</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load risk and stability analysis:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading risk and stability analysis</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Risk & Stability Analysis
+function displayRiskStabilityAnalysis(data) {
+    const contentDiv = document.getElementById('riskStabilityContent');
+    if (!contentDiv) return;
+    
+    const revenueDependency = data.revenue_dependency_risk || {};
+    const viralDependency = data.viral_dependency_index || {};
+    const shortsDependency = data.shorts_dependency_risk || {};
+    const uploadInconsistency = data.upload_inconsistency_risk || {};
+    const revenueDrop = data.revenue_drop_warning || {};
+    const stability = data.channel_stability_score || {};
+    const contentConcentration = data.content_concentration_risk || {};
+    const engagementDecline = data.engagement_decline_alert || {};
+    const monetizationFragility = data.monetization_fragility_index || {};
+    const revenueDiversification = data.revenue_diversification_score || {};
+    
+    let html = `
+        <!-- Summary Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Risk & Stability Analysis Summary
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall Risk Score</p>
+                    <p class="text-2xl font-bold" style="color: ${data.summary?.overall_risk_score >= 60 ? '#f85149' : data.summary?.overall_risk_score >= 40 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${data.summary?.overall_risk_score?.toFixed(1) || 0}/100
+                    </p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Stability</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${stability.score?.toFixed(1) || 0}/100</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Revenue Diversification</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${revenueDiversification.score?.toFixed(1) || 0}/100</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue Dependency Risk Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                1. Revenue Dependency Risk Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Risk Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${revenueDependency.score >= 60 ? '#f85149' : revenueDependency.score >= 40 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${revenueDependency.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${revenueDependency.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Key Metrics</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Top 10% Share:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${revenueDependency.top_10_percent_share?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Total Revenue:</span>
+                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(revenueDependency.total_revenue || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Top Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${revenueDependency.top_videos_count || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(revenueDependency.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${revenueDependency.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Viral Dependency Index -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-fire mr-2" style="color: var(--linkedin-blue);"></i>
+                2. Viral Dependency Index
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Dependency Index</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${viralDependency.index >= 50 ? '#f85149' : viralDependency.index >= 30 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${viralDependency.index?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${viralDependency.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Metrics</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Viral Views:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${viralDependency.viral_views_percentage?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Viral Revenue:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${viralDependency.viral_revenue_percentage?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Viral Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${viralDependency.viral_videos_count || 0} / ${viralDependency.total_videos || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Shorts Dependency Risk Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-video mr-2" style="color: var(--linkedin-blue);"></i>
+                3. Shorts Dependency Risk Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Risk Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${shortsDependency.score >= 60 ? '#f85149' : shortsDependency.score >= 30 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${shortsDependency.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${shortsDependency.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Content Breakdown</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Shorts Revenue Share:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${shortsDependency.shorts_revenue_share?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Shorts Count:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${shortsDependency.shorts_count || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Long-Form Count:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${shortsDependency.long_form_count || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Shorts Revenue:</span>
+                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(shortsDependency.shorts_revenue || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Long-Form Revenue:</span>
+                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(shortsDependency.long_form_revenue || 0)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(shortsDependency.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${shortsDependency.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Upload Inconsistency Risk -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-calendar-times mr-2" style="color: var(--linkedin-blue);"></i>
+                4. Upload Inconsistency Risk
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Risk Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${uploadInconsistency.score >= 60 ? '#f85149' : uploadInconsistency.score >= 40 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${uploadInconsistency.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${uploadInconsistency.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Consistency Metrics</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Avg Gap (Days):</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadInconsistency.average_gap_days?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Gap Std Dev:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadInconsistency.gap_std?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Coefficient of Variation:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadInconsistency.coefficient_of_variation?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Total Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadInconsistency.total_videos || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(uploadInconsistency.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${uploadInconsistency.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Revenue Drop Early Warning System -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-bell mr-2" style="color: var(--linkedin-blue);"></i>
+                5. Revenue Drop Early Warning System
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border); border-left: 4px solid ${revenueDrop.alert_color === 'red' ? '#f85149' : revenueDrop.alert_color === 'orange' ? 'var(--warning-yellow)' : revenueDrop.alert_color === 'yellow' ? 'var(--warning-yellow)' : '#3fb950'};">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Warning Level</p>
+                    <p class="text-3xl font-bold mb-2" style="color: ${revenueDrop.alert_color === 'red' ? '#f85149' : revenueDrop.alert_color === 'orange' ? 'var(--warning-yellow)' : revenueDrop.alert_color === 'yellow' ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${revenueDrop.warning_level || 'N/A'}
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${revenueDrop.trend || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Revenue Comparison</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Drop Percentage:</span>
+                            <span class="font-semibold" style="color: ${(revenueDrop.drop_percentage || 0) > 0 ? '#f85149' : '#3fb950'};">
+                                ${(revenueDrop.drop_percentage || 0) > 0 ? '-' : '+'}${Math.abs(revenueDrop.drop_percentage || 0).toFixed(1)}%
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Recent Revenue:</span>
+                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(revenueDrop.recent_revenue || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Older Revenue:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${formatNumber(revenueDrop.older_revenue || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Recent Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${revenueDrop.recent_videos_count || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Older Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${revenueDrop.older_videos_count || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(revenueDrop.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${revenueDrop.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Channel Stability Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-shield-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                6. Channel Stability Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Stability Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${stability.score >= 80 ? '#3fb950' : stability.score >= 60 ? 'var(--linkedin-blue)' : stability.score >= 40 ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${stability.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${stability.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Component Scores</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Upload Consistency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${stability.components?.upload_consistency?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Revenue Diversification:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${stability.components?.revenue_diversification?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Engagement Stability:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${stability.components?.engagement_stability?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Content Diversity:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${stability.components?.content_diversity?.toFixed(1) || 0}/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content Concentration Risk -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-layer-group mr-2" style="color: var(--linkedin-blue);"></i>
+                7. Content Concentration Risk
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Risk Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${contentConcentration.score >= 60 ? '#f85149' : contentConcentration.score >= 40 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${contentConcentration.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${contentConcentration.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Content Analysis</p>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs mb-1" style="color: var(--text-muted);">Top Words:</p>
+                            <div class="flex flex-wrap gap-2">
+                                ${(contentConcentration.top_words || []).slice(0, 5).map(word => `
+                                    <span class="px-2 py-1 rounded text-xs" style="background-color: var(--linkedin-blue); color: white;">
+                                        ${escapeHtml(word)}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="flex justify-between mt-2">
+                            <span style="color: var(--text-muted);">Concentration Ratio:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${contentConcentration.concentration_ratio?.toFixed(1) || 0}%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(contentConcentration.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${contentConcentration.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Engagement Decline Alert -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                8. Engagement Decline Alert
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border); border-left: 4px solid ${engagementDecline.alert_level === 'Critical Alert' ? '#f85149' : engagementDecline.alert_level === 'High Alert' ? 'var(--warning-yellow)' : engagementDecline.alert_level === 'Moderate Alert' ? 'var(--warning-yellow)' : '#3fb950'};">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Alert Level</p>
+                    <p class="text-3xl font-bold mb-2" style="color: ${engagementDecline.alert_level === 'Critical Alert' ? '#f85149' : engagementDecline.alert_level === 'High Alert' ? 'var(--warning-yellow)' : engagementDecline.alert_level === 'Moderate Alert' ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${engagementDecline.alert_level || 'N/A'}
+                    </p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">Decline: ${(engagementDecline.decline_percentage || 0) > 0 ? '-' : '+'}${Math.abs(engagementDecline.decline_percentage || 0).toFixed(1)}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Engagement Rates</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Recent Rate:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${engagementDecline.recent_engagement_rate?.toFixed(2) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Older Rate:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${engagementDecline.older_engagement_rate?.toFixed(2) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Recent Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${engagementDecline.recent_videos_count || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Older Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${engagementDecline.older_videos_count || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(engagementDecline.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${engagementDecline.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Monetization Fragility Index -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-exclamation-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                9. Monetization Fragility Index
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Fragility Index</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${monetizationFragility.index >= 70 ? '#f85149' : monetizationFragility.index >= 50 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${monetizationFragility.index?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${monetizationFragility.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Component Risks</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Revenue Dependency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationFragility.components?.revenue_dependency?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Viral Dependency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationFragility.components?.viral_dependency?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Shorts Dependency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationFragility.components?.shorts_dependency?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Upload Consistency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationFragility.components?.upload_consistency?.toFixed(1) || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(monetizationFragility.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${monetizationFragility.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Revenue Diversification Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-pie mr-2" style="color: var(--linkedin-blue);"></i>
+                10. Revenue Diversification Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Diversification Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${revenueDiversification.score >= 80 ? '#3fb950' : revenueDiversification.score >= 60 ? 'var(--linkedin-blue)' : revenueDiversification.score >= 40 ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${revenueDiversification.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${revenueDiversification.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Metrics</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Gini Coefficient:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${revenueDiversification.gini_coefficient?.toFixed(3) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Total Videos:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${revenueDiversification.total_videos || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Total Revenue:</span>
+                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(revenueDiversification.total_revenue || 0)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+}
+
+// Load Competitive Intelligence data
+async function loadCompetitiveIntelligence() {
+    // Show loading
+    const loadingDiv = document.getElementById('competitiveIntelligenceLoading');
+    const contentDiv = document.getElementById('competitiveIntelligenceContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/competitive-intelligence`);
+        if (response.ok) {
+            const data = await response.json();
+            displayCompetitiveIntelligence(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load competitive intelligence';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Competitive intelligence error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading competitive intelligence</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load competitive intelligence:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading competitive intelligence</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Competitive Intelligence
+function displayCompetitiveIntelligence(data) {
+    const contentDiv = document.getElementById('competitiveIntelligenceContent');
+    if (!contentDiv) return;
+    
+    const revenueBenchmark = data.revenue_benchmark || {};
+    const revenueGap = data.revenue_gap_analysis || {};
+    const marketPosition = data.market_position_score || {};
+    const nicheDominance = data.niche_dominance_indicator || {};
+    const strategicAdvantage = data.strategic_advantage_index || {};
+    const growthComparison = data.growth_comparison || {};
+    const engagementBenchmark = data.engagement_benchmark || {};
+    const uploadStrategy = data.upload_strategy_comparison || {};
+    const topicOverlap = data.topic_overlap_analysis || {};
+    const competitiveThreat = data.competitive_threat_level || {};
+    
+    let html = `
+        <!-- Summary Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Competitive Intelligence Summary
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Market Position</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${marketPosition.position || 'Unknown'}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Score: ${marketPosition.score?.toFixed(1) || 0}/100</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Niche Dominance</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${nicheDominance.level || 'N/A'}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${data.summary?.inferred_niche || 'Unknown'} niche</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Competitive Threat</p>
+                    <p class="text-2xl font-bold" style="color: ${competitiveThreat.score >= 70 ? '#f85149' : competitiveThreat.score >= 50 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${competitiveThreat.level || 'N/A'}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue Benchmark vs Competitors -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                1. Revenue Benchmark vs Competitors
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Monthly Revenue</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenueBenchmark.channel_monthly_revenue || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">vs Benchmark: $${formatNumber(revenueBenchmark.benchmark_monthly_revenue || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Performance</p>
+                    <p class="text-3xl font-bold mb-2" style="color: ${revenueBenchmark.performance_percentage >= 120 ? '#3fb950' : revenueBenchmark.performance_percentage >= 80 ? 'var(--linkedin-blue)' : revenueBenchmark.performance_percentage >= 50 ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${revenueBenchmark.performance_percentage?.toFixed(1) || 0}%
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${revenueBenchmark.performance_level || 'N/A'}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Competitive Revenue Gap Analysis -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-gap mr-2" style="color: var(--linkedin-blue);"></i>
+                2. Competitive Revenue Gap Analysis
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Revenue</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenueGap.current_revenue || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Potential Revenue</p>
+                    <p class="text-2xl font-bold" style="color: #3fb950;">$${formatNumber(revenueGap.potential_revenue || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Revenue Gap</p>
+                    <p class="text-2xl font-bold mb-2" style="color: ${revenueGap.gap_percentage >= 40 ? '#f85149' : revenueGap.gap_percentage >= 20 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        $${formatNumber(revenueGap.revenue_gap || 0)}
+                    </p>
+                    <p class="text-sm font-semibold" style="color: var(--text-primary);">${revenueGap.gap_percentage?.toFixed(1) || 0}% (${revenueGap.gap_level || 'N/A'})</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Market Position Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-trophy mr-2" style="color: var(--linkedin-blue);"></i>
+                3. Market Position Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Market Position</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${marketPosition.score >= 80 ? '#3fb950' : marketPosition.score >= 60 ? 'var(--linkedin-blue)' : marketPosition.score >= 40 ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${marketPosition.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${marketPosition.position || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Component Scores</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Subscriber Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${marketPosition.components?.subscriber_score?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Revenue Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${marketPosition.components?.revenue_score?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Engagement Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${marketPosition.components?.engagement_score?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Upload Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${marketPosition.components?.upload_score?.toFixed(1) || 0}/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Niche Dominance Indicator -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-crown mr-2" style="color: var(--linkedin-blue);"></i>
+                4. Niche Dominance Indicator
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Dominance Indicator</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${nicheDominance.indicator >= 80 ? '#3fb950' : nicheDominance.indicator >= 60 ? 'var(--linkedin-blue)' : nicheDominance.indicator >= 40 ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${nicheDominance.indicator?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${nicheDominance.level || 'N/A'}</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">Niche: ${nicheDominance.niche || 'Unknown'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Components</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Content Consistency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${nicheDominance.components?.content_consistency?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Performance Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${nicheDominance.components?.performance_score?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Engagement Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${nicheDominance.components?.engagement_score?.toFixed(1) || 0}/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Strategic Advantage Index -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chess-knight mr-2" style="color: var(--linkedin-blue);"></i>
+                5. Strategic Advantage Index
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Advantage Index</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${strategicAdvantage.index >= 75 ? '#3fb950' : strategicAdvantage.index >= 55 ? 'var(--linkedin-blue)' : strategicAdvantage.index >= 35 ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${strategicAdvantage.index?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${strategicAdvantage.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Advantage Components</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Content Diversity:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${strategicAdvantage.components?.content_diversity?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Engagement Quality:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${strategicAdvantage.components?.engagement_quality?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Upload Consistency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${strategicAdvantage.components?.upload_consistency?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Revenue Efficiency:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${strategicAdvantage.components?.revenue_efficiency?.toFixed(1) || 0}/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Competitive Growth Comparison -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                6. Competitive Growth Comparison
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Comparison</p>
+                    <p class="text-3xl font-bold mb-2" style="color: ${growthComparison.performance_level === 'Excellent' ? '#3fb950' : growthComparison.performance_level === 'Good' ? 'var(--linkedin-blue)' : growthComparison.performance_level === 'Average' ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${growthComparison.comparison || 'N/A'}
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${growthComparison.performance_level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Growth Metrics</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Channel Growth:</span>
+                            <span class="font-semibold" style="color: ${(growthComparison.channel_growth_rate || 0) > 0 ? '#3fb950' : '#f85149'};">
+                                ${(growthComparison.channel_growth_rate || 0) > 0 ? '+' : ''}${growthComparison.channel_growth_rate?.toFixed(2) || 0}%
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Industry Average:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${growthComparison.industry_average_growth?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Difference:</span>
+                            <span class="font-semibold" style="color: ${(growthComparison.growth_difference || 0) > 0 ? '#3fb950' : '#f85149'};">
+                                ${(growthComparison.growth_difference || 0) > 0 ? '+' : ''}${growthComparison.growth_difference?.toFixed(2) || 0}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Engagement Benchmark Comparison -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-heart mr-2" style="color: var(--linkedin-blue);"></i>
+                7. Engagement Benchmark Comparison
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Engagement</p>
+                    <p class="text-3xl font-bold mb-2" style="color: var(--linkedin-blue);">${engagementBenchmark.channel_engagement_rate?.toFixed(2) || 0}%</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">vs Benchmark: ${engagementBenchmark.benchmark_engagement_rate?.toFixed(2) || 0}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Performance</p>
+                    <p class="text-3xl font-bold mb-2" style="color: ${engagementBenchmark.performance_percentage >= 120 ? '#3fb950' : engagementBenchmark.performance_percentage >= 80 ? 'var(--linkedin-blue)' : engagementBenchmark.performance_percentage >= 50 ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${engagementBenchmark.performance_percentage?.toFixed(1) || 0}%
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${engagementBenchmark.performance_level || 'N/A'}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upload Strategy Comparison -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                8. Upload Strategy Comparison
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Strategy Level</p>
+                    <p class="text-3xl font-bold mb-2" style="color: ${uploadStrategy.strategy_level === 'Superior Strategy' ? '#3fb950' : uploadStrategy.strategy_level === 'Above Average Strategy' ? 'var(--linkedin-blue)' : uploadStrategy.strategy_level === 'Average Strategy' ? 'var(--warning-yellow)' : '#f85149'};">
+                        ${uploadStrategy.strategy_level || 'N/A'}
+                    </p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">Overall: ${uploadStrategy.overall_performance?.toFixed(1) || 0}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Strategy Metrics</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Uploads/Month:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadStrategy.uploads_per_month?.toFixed(1) || 0} (Benchmark: ${uploadStrategy.benchmark_uploads_per_month || 0})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Consistency Score:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadStrategy.consistency_score?.toFixed(1) || 0}/100</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Upload Performance:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadStrategy.upload_performance?.toFixed(1) || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Consistency Performance:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${uploadStrategy.consistency_performance?.toFixed(1) || 0}%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Topic Overlap Analysis -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-project-diagram mr-2" style="color: var(--linkedin-blue);"></i>
+                9. Topic Overlap Analysis
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Overlap Score</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${topicOverlap.overlap_score >= 60 ? '#f85149' : topicOverlap.overlap_score >= 40 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${topicOverlap.overlap_score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${topicOverlap.overlap_level || 'N/A'}</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">Primary Topic: ${topicOverlap.primary_topic || 'Unknown'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Topic Distribution</p>
+                    <div class="space-y-2">
+    `;
+    
+    const topicDist = topicOverlap.topic_distribution || {};
+    for (const [topic, percentage] of Object.entries(topicDist)) {
+        html += `
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">${topic.charAt(0).toUpperCase() + topic.slice(1)}:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${percentage.toFixed(1)}%</span>
+                        </div>
+        `;
+    }
+    
+    html += `
+                    </div>
+                </div>
+            </div>
+            ${(topicOverlap.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${topicOverlap.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Competitive Threat Level Score -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                10. Competitive Threat Level Score
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Threat Level</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${competitiveThreat.score >= 70 ? '#f85149' : competitiveThreat.score >= 50 ? 'var(--warning-yellow)' : '#3fb950'};">
+                        ${competitiveThreat.score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${competitiveThreat.level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Threat Components</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Position Threat:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${competitiveThreat.components?.position_threat?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Overlap Threat:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${competitiveThreat.components?.overlap_threat?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Growth Threat:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${competitiveThreat.components?.growth_threat?.toFixed(1) || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Engagement Threat:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${competitiveThreat.components?.engagement_threat?.toFixed(1) || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(competitiveThreat.recommendations || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Recommendations:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${competitiveThreat.recommendations.map(rec => `<li class="text-sm" style="color: var(--text-primary);">${rec}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+}
+
+// Load Advanced Modeling data
+async function loadAdvancedModeling() {
+    // Show loading
+    const loadingDiv = document.getElementById('advancedModelingLoading');
+    const contentDiv = document.getElementById('advancedModelingContent');
+    
+    if (loadingDiv) {
+        loadingDiv.classList.remove('hidden');
+    }
+    if (contentDiv) {
+        contentDiv.classList.add('hidden');
+    }
+    
+    // Get job ID
+    let jobId = currentJobId;
+    if (!jobId) {
+        const urlParams = new URLSearchParams(window.location.search);
+        jobId = urlParams.get('job');
+        if (jobId) {
+            currentJobId = jobId;
+        }
+    }
+    
+    if (!jobId) {
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: var(--warning-yellow);"></i>
+                <p class="text-lg" style="color: var(--text-primary);">No analysis job found</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first</p>
+            `;
+        }
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/analysis/${jobId}/advanced-modeling`);
+        if (response.ok) {
+            const data = await response.json();
+            displayAdvancedModeling(data);
+            
+            if (loadingDiv) {
+                loadingDiv.classList.add('hidden');
+            }
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        } else {
+            let errorMessage = 'Failed to load advanced modeling';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch (e) {
+                // Ignore JSON parse errors
+            }
+            
+            console.error('Advanced modeling error:', response.status, errorMessage);
+            if (loadingDiv) {
+                loadingDiv.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                    <p class="text-lg" style="color: var(--text-primary);">Error loading advanced modeling</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">${errorMessage}</p>
+                `;
+            }
+        }
+    } catch (error) {
+        console.error('Could not load advanced modeling:', error);
+        if (loadingDiv) {
+            loadingDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-3xl mb-4" style="color: #f85149;"></i>
+                <p class="text-lg" style="color: var(--text-primary);">Error loading advanced modeling</p>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">${error.message}</p>
+            `;
+        }
+    }
+}
+
+// Display Advanced Modeling
+function displayAdvancedModeling(data) {
+    const contentDiv = document.getElementById('advancedModelingContent');
+    if (!contentDiv) return;
+    
+    const multiFactor = data.multi_factor_revenue_modeling || {};
+    const rpmAssumptions = data.rpm_assumption_customizer || {};
+    const monetizationRate = data.monetization_rate_estimator || {};
+    const dynamicRPM = data.dynamic_rpm_adjustment || {};
+    const explainability = data.model_explainability_panel || {};
+    const transparency = data.transparency_dashboard || {};
+    const confidence = data.data_confidence_indicator || {};
+    const accuracy = data.predictive_accuracy_tracker || {};
+    const historicalRPM = data.historical_rpm_trend_database || {};
+    const enterpriseValue = data.enterprise_value_estimator || {};
+    
+    let html = `
+        <!-- Summary Section -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                Advanced Modeling & Transparency Summary
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Data Confidence</p>
+                    <p class="text-2xl font-bold" style="color: ${confidence.confidence_score >= 80 ? '#3fb950' : confidence.confidence_score >= 60 ? 'var(--linkedin-blue)' : '#f85149'};">
+                        ${confidence.confidence_score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${confidence.confidence_level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Predictive Accuracy</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${typeof accuracy.accuracy === 'number' ? accuracy.accuracy.toFixed(1) : 'N/A'}%</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">${accuracy.accuracy_level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Enterprise Value</p>
+                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(enterpriseValue.enterprise_value || 0)}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Multi-Factor Revenue Modeling Engine -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                1. Multi-Factor Revenue Modeling Engine
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Revenue (Adjusted)</p>
+                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(multiFactor.total_revenue || 0)}</p>
+                    <p class="text-xs mt-1" style="color: var(--text-muted);">Base: $${formatNumber(multiFactor.base_revenue || 0)}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Adjustment</p>
+                    <p class="text-3xl font-bold mb-2" style="color: ${(multiFactor.adjustment_percentage || 0) > 0 ? '#3fb950' : '#f85149'};">
+                        ${(multiFactor.adjustment_percentage || 0) > 0 ? '+' : ''}${multiFactor.adjustment_percentage?.toFixed(1) || 0}%
+                    </p>
+                    <p class="text-sm" style="color: var(--text-muted);">Avg per video: $${formatNumber(multiFactor.average_revenue_per_video || 0)}</p>
+                </div>
+            </div>
+            ${multiFactor.factor_weights ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-3" style="color: var(--text-secondary);">Factor Weights:</p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    ${Object.entries(multiFactor.factor_weights || {}).map(([factor, weight]) => `
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">${factor.charAt(0).toUpperCase() + factor.slice(1).replace('_', ' ')}:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${(weight * 100).toFixed(0)}%</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- RPM Assumption Customizer -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-sliders-h mr-2" style="color: var(--linkedin-blue);"></i>
+                2. RPM Assumption Customizer
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Base Assumptions</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Long-Form RPM:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${rpmAssumptions.assumptions?.long_form_rpm || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Shorts RPM:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${rpmAssumptions.assumptions?.shorts_rpm || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Monetization Rate:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${rpmAssumptions.assumptions?.monetization_rate || 0}%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Implied RPMs</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Long-Form:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${rpmAssumptions.assumptions?.implied_long_form_rpm || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Shorts:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${rpmAssumptions.assumptions?.implied_shorts_rpm || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(rpmAssumptions.notes || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Notes:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${rpmAssumptions.notes.map(note => `<li class="text-sm" style="color: var(--text-primary);">${note}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Monetization Rate Estimator -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-percentage mr-2" style="color: var(--linkedin-blue);"></i>
+                3. Monetization Rate Estimator
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Estimated Rate</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${monetizationRate.estimated_rate?.toFixed(1) || 0}%</p>
+                    <p class="text-sm" style="color: var(--text-muted);">Base: ${monetizationRate.base_rate?.toFixed(1) || 0}%</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Rate Range</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Min:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationRate.rate_range?.min || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Max:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationRate.rate_range?.max || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Typical:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationRate.rate_range?.typical || 0}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Confidence:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${monetizationRate.confidence || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dynamic RPM Adjustment Engine -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-cogs mr-2" style="color: var(--linkedin-blue);"></i>
+                4. Dynamic RPM Adjustment Engine
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">RPM Adjustments</p>
+                    <div class="space-y-2">
+                        ${dynamicRPM.adjustments ? Object.entries(dynamicRPM.adjustments).map(([factor, data]) => `
+                            <div class="flex justify-between">
+                                <span style="color: var(--text-muted);">${factor.charAt(0).toUpperCase() + factor.slice(1).replace('_', ' ')}:</span>
+                                <span class="font-semibold" style="color: ${(data.impact || 0) > 0 ? '#3fb950' : '#f85149'};">
+                                    ${(data.impact || 0) > 0 ? '+' : ''}${data.impact?.toFixed(1) || 0}% (${data.multiplier?.toFixed(2) || 1.0}x)
+                                </span>
+                            </div>
+                        `).join('') : '<p style="color: var(--text-muted);">No adjustments available</p>'}
+                    </div>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Adjusted RPMs</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Long-Form:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${dynamicRPM.adjusted_rpm?.long_form || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Shorts:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${dynamicRPM.adjusted_rpm?.shorts || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Overall Adjustment:</span>
+                            <span class="font-semibold" style="color: ${(dynamicRPM.adjustment_percentage || 0) > 0 ? '#3fb950' : '#f85149'};">
+                                ${(dynamicRPM.adjustment_percentage || 0) > 0 ? '+' : ''}${dynamicRPM.adjustment_percentage?.toFixed(1) || 0}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Model Explainability Panel -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-lightbulb mr-2" style="color: var(--linkedin-blue);"></i>
+                5. Model Explainability Panel
+            </h2>
+            ${explainability.components ? explainability.components.map(component => `
+                <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <h3 class="text-lg font-semibold mb-3" style="color: var(--text-primary);">${component.component || 'Component'}</h3>
+                    ${component.formula ? `<p class="text-sm mb-2" style="color: var(--text-muted); font-mono">${component.formula}</p>` : ''}
+                    ${component.breakdown ? `
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+                            ${Object.entries(component.breakdown).map(([key, value]) => `
+                                <div class="flex justify-between">
+                                    <span style="color: var(--text-muted);">${key.replace('_', ' ')}:</span>
+                                    <span class="font-semibold" style="color: var(--text-primary);">${typeof value === 'number' ? formatNumber(value) : value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${component.factors ? `
+                        <div class="mt-3 space-y-1">
+                            ${component.factors.map(factor => `
+                                <div class="flex justify-between text-sm">
+                                    <span style="color: var(--text-muted);">${factor.name}:</span>
+                                    <span style="color: var(--text-primary);">${factor.weight} - ${factor.impact}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${component.assumptions ? `
+                        <ul class="list-disc list-inside space-y-1 mt-3">
+                            ${component.assumptions.map(assumption => `<li class="text-sm" style="color: var(--text-primary);">${assumption}</li>`).join('')}
+                        </ul>
+                    ` : ''}
+                </div>
+            `).join('') : '<p style="color: var(--text-muted);">No explainability data available</p>'}
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Transparency Score: ${explainability.transparency_score || 0}/100</p>
+                <p class="text-sm" style="color: var(--text-muted);">Clarity Level: ${explainability.clarity_level || 'N/A'}</p>
+            </div>
+        </div>
+        
+        <!-- Revenue Assumption Transparency Dashboard -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-chart-pie mr-2" style="color: var(--linkedin-blue);"></i>
+                6. Revenue Assumption Transparency Dashboard
+            </h2>
+            ${transparency.scenarios ? `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                ${Object.entries(transparency.scenarios).map(([scenario, data]) => `
+                    <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                        <h3 class="text-lg font-semibold mb-3" style="color: var(--text-primary);">${scenario.charAt(0).toUpperCase() + scenario.slice(1)}</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span style="color: var(--text-muted);">Long-Form RPM:</span>
+                                <span class="font-semibold" style="color: var(--text-primary);">$${data.rpm_long_form || 0}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span style="color: var(--text-muted);">Shorts RPM:</span>
+                                <span class="font-semibold" style="color: var(--text-primary);">$${data.rpm_shorts || 0}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span style="color: var(--text-muted);">Monetization:</span>
+                                <span class="font-semibold" style="color: var(--text-primary);">${data.monetization_rate || 0}%</span>
+                            </div>
+                            <div class="flex justify-between mt-3 pt-3" style="border-top: 1px solid var(--dark-border);">
+                                <span style="color: var(--text-secondary); font-semibold">Revenue:</span>
+                                <span class="font-bold text-lg" style="color: var(--linkedin-blue);">$${formatNumber(data.revenue || 0)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            ` : ''}
+            ${transparency.assumptions ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Data Sources:</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    ${Object.entries(transparency.assumptions).map(([key, value]) => `
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">${key.replace('_', ' ')}:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${value}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            ` : ''}
+            ${(transparency.disclaimers || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Disclaimers:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${transparency.disclaimers.map(disclaimer => `<li class="text-sm" style="color: var(--text-primary);">${disclaimer}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Data Confidence Indicator -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-check-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                7. Data Confidence Indicator
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall Confidence</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${confidence.confidence_score >= 80 ? '#3fb950' : confidence.confidence_score >= 60 ? 'var(--linkedin-blue)' : '#f85149'};">
+                        ${confidence.confidence_score?.toFixed(1) || 0}/100
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${confidence.confidence_level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Confidence Factors</p>
+                    <div class="space-y-2">
+                        ${confidence.factors ? Object.entries(confidence.factors).map(([factor, data]) => `
+                            <div class="flex justify-between">
+                                <span style="color: var(--text-muted);">${factor.replace('_', ' ')}:</span>
+                                <span class="font-semibold" style="color: var(--text-primary);">${data.score?.toFixed(1) || 0}/100 (${data.level || 'N/A'})</span>
+                            </div>
+                        `).join('') : '<p style="color: var(--text-muted);">No factors available</p>'}
+                    </div>
+                </div>
+            </div>
+            ${confidence.interpretation ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm" style="color: var(--text-primary);">${confidence.interpretation}</p>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Predictive Accuracy Tracker -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-bullseye mr-2" style="color: var(--linkedin-blue);"></i>
+                8. Predictive Accuracy Tracker
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Accuracy</p>
+                    <p class="text-4xl font-bold mb-2" style="color: ${typeof accuracy.accuracy === 'number' && accuracy.accuracy >= 80 ? '#3fb950' : typeof accuracy.accuracy === 'number' && accuracy.accuracy >= 70 ? 'var(--linkedin-blue)' : '#f85149'};">
+                        ${typeof accuracy.accuracy === 'number' ? accuracy.accuracy.toFixed(1) : accuracy.accuracy || 'N/A'}%
+                    </p>
+                    <p class="text-lg font-semibold" style="color: var(--text-primary);">${accuracy.accuracy_level || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Validation Details</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Method:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${accuracy.method || 'N/A'}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Training Set:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${accuracy.training_set_size || 0} videos</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Validation Set:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${accuracy.validation_set_size || 0} videos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(accuracy.notes || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Notes:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${accuracy.notes.map(note => `<li class="text-sm" style="color: var(--text-primary);">${note}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Historical RPM Trend Database -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-history mr-2" style="color: var(--linkedin-blue);"></i>
+                9. Historical RPM Trend Database
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Long-Form RPM Trend</p>
+                    <div class="space-y-2">
+                        ${historicalRPM.long_form_trend ? Object.entries(historicalRPM.long_form_trend).filter(([key]) => !['trend', 'change_2020_2025'].includes(key)).map(([year, value]) => `
+                            <div class="flex justify-between">
+                                <span style="color: var(--text-muted);">${year}:</span>
+                                <span class="font-semibold" style="color: var(--text-primary);">$${value}</span>
+                            </div>
+                        `).join('') : ''}
+                        ${historicalRPM.long_form_trend ? `
+                            <div class="mt-3 pt-3" style="border-top: 1px solid var(--dark-border);">
+                                <div class="flex justify-between">
+                                    <span style="color: var(--text-muted);">Trend:</span>
+                                    <span class="font-semibold" style="color: var(--text-primary);">${historicalRPM.long_form_trend.trend || 'N/A'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span style="color: var(--text-muted);">Change (2020-2025):</span>
+                                    <span class="font-semibold" style="color: var(--text-primary);">${historicalRPM.long_form_trend.change_2020_2025 || 0}%</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Shorts RPM Trend</p>
+                    <div class="space-y-2">
+                        ${historicalRPM.shorts_trend ? Object.entries(historicalRPM.shorts_trend).filter(([key]) => !['trend', 'change_2020_2025'].includes(key)).map(([year, value]) => `
+                            <div class="flex justify-between">
+                                <span style="color: var(--text-muted);">${year}:</span>
+                                <span class="font-semibold" style="color: var(--text-primary);">$${value}</span>
+                            </div>
+                        `).join('') : ''}
+                        ${historicalRPM.shorts_trend ? `
+                            <div class="mt-3 pt-3" style="border-top: 1px solid var(--dark-border);">
+                                <div class="flex justify-between">
+                                    <span style="color: var(--text-muted);">Trend:</span>
+                                    <span class="font-semibold" style="color: var(--text-primary);">${historicalRPM.shorts_trend.trend || 'N/A'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span style="color: var(--text-muted);">Change (2020-2025):</span>
+                                    <span class="font-semibold" style="color: var(--text-primary);">${historicalRPM.shorts_trend.change_2020_2025 || 0}%</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+            ${(historicalRPM.insights || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Insights:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${historicalRPM.insights.map(insight => `<li class="text-sm" style="color: var(--text-primary);">${insight}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+        
+        <!-- Enterprise Value Estimator -->
+        <div class="linkedin-card p-6 mb-6 fade-in">
+            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
+                <i class="fas fa-building mr-2" style="color: var(--linkedin-blue);"></i>
+                10. Enterprise Value Estimator (Modeled)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Enterprise Value</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">$${formatNumber(enterpriseValue.enterprise_value || 0)}</p>
+                    <p class="text-sm mt-2" style="color: var(--text-muted);">Method: ${enterpriseValue.valuation_method || 'N/A'}</p>
+                </div>
+                <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                    <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">Valuation Details</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Annual Revenue:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${formatNumber(enterpriseValue.annual_revenue_estimate || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Valuation Multiple:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${enterpriseValue.valuation_multiple || 0}x</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Subscriber-Based Value:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">$${formatNumber(enterpriseValue.subscriber_based_value || 0)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-muted);">Subscribers:</span>
+                            <span class="font-semibold" style="color: var(--text-primary);">${formatNumber(enterpriseValue.subscriber_count || 0)}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ${(enterpriseValue.disclaimers || []).length > 0 ? `
+            <div class="mt-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
+                <p class="text-sm font-semibold mb-2" style="color: var(--text-secondary);">Disclaimers:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${enterpriseValue.disclaimers.map(disclaimer => `<li class="text-sm" style="color: var(--text-primary);">${disclaimer}</li>`).join('')}
+                </ul>
+            </div>
+            ` : ''}
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
 }
