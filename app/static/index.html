@@ -7,6 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <script>
         // Ensure Chart.js is loaded before app.js
         if (typeof Chart === 'undefined') {
@@ -20,18 +23,44 @@
     </script>
     <style>
         :root {
-            --linkedin-blue: #0a66c2;
-            --linkedin-dark-blue: #004182;
-            --dark-bg: #0d1117;
-            --dark-surface: #161b22;
-            --dark-surface-hover: #1c2128;
-            --dark-border: #30363d;
-            --text-primary: #c9d1d9;
-            --text-secondary: #8b949e;
-            --text-muted: #6e7681;
-            --accent-blue: #58a6ff;
-            --success-green: #3fb950;
-            --warning-yellow: #d29922;
+            --youtube-red: #ff0000;
+            --youtube-red-dark: #cc0000;
+            --accent-blue: #3ea6ff;
+            --success-green: #00d4aa;
+            --warning-yellow: #ffa500;
+            /* Legacy support - map old LinkedIn blue to YouTube red */
+            --linkedin-blue: #ff0000;
+            --linkedin-dark-blue: #cc0000;
+        }
+        
+        /* Light Mode (Default) */
+        :root {
+            --bg: #ffffff;
+            --surface: #f8f9fa;
+            --surface-hover: #e9ecef;
+            --border: #dee2e6;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --dark-bg: var(--bg);
+            --dark-surface: var(--surface);
+            --dark-surface-hover: var(--surface-hover);
+            --dark-border: var(--border);
+        }
+        
+        /* Dark Mode */
+        [data-theme="dark"] {
+            --bg: #0f0f0f;
+            --surface: #181818;
+            --surface-hover: #272727;
+            --border: #303030;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --text-muted: #717171;
+            --dark-bg: var(--bg);
+            --dark-surface: var(--surface);
+            --dark-surface-hover: var(--surface-hover);
+            --dark-border: var(--border);
         }
         
         html, body {
@@ -42,67 +71,73 @@
         }
         
         body {
-            background-color: var(--dark-bg);
+            background-color: var(--bg);
             color: var(--text-primary);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
         
         .linkedin-nav {
-            background-color: var(--dark-surface);
-            border-bottom: 1px solid var(--dark-border);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
         
         .linkedin-card {
-            background-color: var(--dark-surface);
-            border: 1px solid var(--dark-border);
-            border-radius: 8px;
-            transition: all 0.2s ease;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
         }
         
         .linkedin-card:hover {
-            background-color: var(--dark-surface-hover);
-            border-color: var(--dark-border);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            background-color: var(--surface-hover);
+            border-color: var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
         
         .linkedin-button {
-            background-color: var(--linkedin-blue);
+            background-color: var(--youtube-red);
             color: white;
             border: none;
-            border-radius: 24px;
-            padding: 8px 24px;
-            font-weight: 600;
+            border-radius: 18px;
+            padding: 10px 24px;
+            font-weight: 500;
             transition: all 0.2s ease;
+            cursor: pointer;
+            text-transform: none;
         }
         
         .linkedin-button:hover {
-            background-color: var(--linkedin-dark-blue);
-            box-shadow: 0 0 0 2px rgba(10, 102, 194, 0.3);
+            background-color: var(--youtube-red-dark);
+            box-shadow: 0 2px 8px rgba(255, 0, 0, 0.3);
         }
         
         .linkedin-button-secondary {
             background-color: transparent;
-            color: var(--linkedin-blue);
-            border: 1px solid var(--linkedin-blue);
+            color: var(--youtube-red);
+            border: 1px solid var(--youtube-red);
+            border-radius: 18px;
         }
         
         .linkedin-button-secondary:hover {
-            background-color: rgba(10, 102, 194, 0.1);
+            background-color: rgba(255, 0, 0, 0.1);
         }
         
         .linkedin-input {
-            background-color: var(--dark-bg);
-            border: 1px solid var(--dark-border);
+            background-color: var(--surface);
+            border: 1px solid var(--border);
             color: var(--text-primary);
-            border-radius: 4px;
+            border-radius: 0;
             padding: 12px 16px;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         }
         
         .linkedin-input:focus {
             outline: none;
-            border-color: var(--linkedin-blue);
-            box-shadow: 0 0 0 2px rgba(10, 102, 194, 0.2);
+            border-color: var(--youtube-red);
+            box-shadow: 0 0 0 1px rgba(255, 0, 0, 0.3);
         }
         
         .linkedin-input::placeholder {
@@ -110,13 +145,14 @@
         }
         
         .stat-card {
-            background: linear-gradient(135deg, var(--dark-surface) 0%, var(--dark-surface-hover) 100%);
-            border: 1px solid var(--dark-border);
+            background: linear-gradient(135deg, var(--surface) 0%, var(--surface-hover) 100%);
+            border: 1px solid var(--border);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
         
         .loading-spinner {
-            border: 3px solid var(--dark-border);
-            border-top: 3px solid var(--linkedin-blue);
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--youtube-red);
             border-radius: 50%;
             width: 40px;
             height: 40px;
@@ -138,19 +174,20 @@
         }
         
         .badge {
-            background-color: var(--dark-surface-hover);
-            border: 1px solid var(--dark-border);
+            background-color: var(--surface-hover);
+            border: 1px solid var(--border);
             color: var(--text-primary);
             padding: 4px 12px;
             border-radius: 16px;
             font-size: 14px;
             font-weight: 500;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         }
         
         .badge-primary {
-            background-color: rgba(10, 102, 194, 0.2);
-            border-color: var(--linkedin-blue);
-            color: var(--accent-blue);
+            background-color: rgba(255, 0, 0, 0.15);
+            border-color: var(--youtube-red);
+            color: var(--youtube-red);
         }
         
         .section-title {
@@ -179,11 +216,46 @@
         
         .tab-button:hover {
             color: var(--text-primary) !important;
-            background-color: var(--dark-surface-hover);
+            background-color: var(--surface-hover);
+        }
+        
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .theme-toggle:hover {
+            background-color: var(--surface-hover);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: scale(1.1);
+        }
+        
+        .theme-toggle i {
+            font-size: 20px;
+            color: var(--text-primary);
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .theme-toggle:hover i {
+            transform: rotate(20deg);
         }
         
         .tab-button.active {
-            color: var(--linkedin-blue) !important;
+            color: var(--youtube-red) !important;
         }
         
         .tab-content {
@@ -193,12 +265,17 @@
 </head>
 <body>
 
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </button>
+
     <!-- Main Container -->
     <div class="w-full px-6 py-6">
         <!-- Channel Input Card -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="section-title">
-                <i class="fas fa-search" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                <i class="fas fa-search" style="color: var(--youtube-red); margin-right: 8px;"></i>
                 Analyze a Channel
             </h2>
             <form id="analyzeForm" class="space-y-4">
@@ -229,7 +306,7 @@
 
             <!-- Loading State -->
             <div id="loadingState" class="hidden mt-6">
-                <div class="flex items-center space-x-4 p-4 rounded-lg" style="background-color: rgba(10, 102, 194, 0.1); border: 1px solid var(--linkedin-blue);">
+                <div class="flex items-center space-x-4 p-4 rounded-lg" style="background-color: rgba(255, 0, 0, 0.1); border: 1px solid var(--youtube-red);">
                     <div class="loading-spinner"></div>
                     <div>
                         <p class="font-semibold" style="color: var(--accent-blue);">Analyzing channel...</p>
@@ -271,7 +348,7 @@
                         onclick="switchTab('general')" 
                         id="tab-general"
                         class="tab-button active px-6 py-3 font-semibold text-sm transition-all duration-200 whitespace-nowrap"
-                        style="color: var(--text-primary); border-bottom: 2px solid var(--linkedin-blue);"
+                        style="color: var(--text-primary); border-bottom: 2px solid var(--youtube-red);"
                     >
                         <i class="fas fa-chart-line mr-2"></i>General Overview
                     </button>
@@ -404,7 +481,7 @@
             <div class="linkedin-card p-6 mb-6 fade-in">
                 <div class="flex items-center justify-between mb-6">
                     <h2 class="section-title">
-                        <i class="fas fa-info-circle" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                        <i class="fas fa-info-circle" style="color: var(--youtube-red); margin-right: 8px;"></i>
                         Channel Information
                     </h2>
                     <button onclick="window.location.reload()" class="linkedin-button-secondary text-sm px-4 py-2">
@@ -433,7 +510,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                         <div class="linkedin-card p-6">
                             <h4 class="font-semibold mb-4 flex items-center" style="color: var(--text-primary);">
-                                <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                                <i class="fas fa-calendar-check mr-2" style="color: var(--youtube-red);"></i>
                                 Best Upload Days
                             </h4>
                             <div id="bestDays" class="flex flex-wrap gap-2"></div>
@@ -469,7 +546,7 @@
             <!-- Publishing Frequency -->
             <div class="linkedin-card p-6 mb-6 fade-in">
                 <h2 class="section-title">
-                    <i class="fas fa-calendar-alt" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                    <i class="fas fa-calendar-alt" style="color: var(--youtube-red); margin-right: 8px;"></i>
                     Publishing Frequency
                 </h2>
                 <div id="frequencyAnalysis" class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -557,7 +634,7 @@
             <!-- Channel Insights Tab -->
             <div id="tab-content-insights" class="tab-content hidden">
                 <!-- Hero Section -->
-                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, rgba(255, 0, 0, 0.05) 100%);">
                     <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
                         The #1 YouTube Channel Insight Tool
                     </h2>
@@ -605,7 +682,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                             <div class="stat-card p-6 rounded-lg text-center">
                                 <p class="metric-label">Subscriber Growth</p>
-                                <p class="metric-value text-2xl" style="color: var(--linkedin-blue);" id="subscriberGrowth">-</p>
+                                <p class="metric-value text-2xl" style="color: var(--youtube-red);" id="subscriberGrowth">-</p>
                                 <p class="text-xs mt-2" style="color: var(--text-muted);">vs Niche Average</p>
                             </div>
                             <div class="stat-card p-6 rounded-lg text-center">
@@ -631,7 +708,7 @@
                     <div class="flex items-center justify-between mb-6">
                         <div>
                             <h2 class="section-title">
-                                <i class="fas fa-calendar-alt" style="color: var(--linkedin-blue); margin-right: 8px;"></i>
+                                <i class="fas fa-calendar-alt" style="color: var(--youtube-red); margin-right: 8px;"></i>
                                 Content Calendar
                             </h2>
                             <p class="text-sm mt-2" style="color: var(--text-secondary);">
@@ -643,7 +720,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                             <div class="linkedin-card p-6">
                                 <h4 class="font-semibold mb-4" style="color: var(--text-primary);">
-                                    <i class="fas fa-clock mr-2" style="color: var(--linkedin-blue);"></i>
+                                    <i class="fas fa-clock mr-2" style="color: var(--youtube-red);"></i>
                                     Posting Frequency
                                 </h4>
                                 <div id="postingFrequencyChart" class="flex justify-center">
@@ -681,7 +758,7 @@
             <!-- SEO Studio Tab -->
             <div id="tab-content-seo" class="tab-content hidden">
                 <!-- Hero Section -->
-                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, rgba(255, 0, 0, 0.05) 100%);">
                     <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
                         YouTube SEO Studio
                     </h2>
@@ -695,7 +772,7 @@
 
                 <!-- Channel SEO Analysis Status -->
                 <div id="seoLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
-                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--youtube-red);"></i>
                     <p class="text-lg" style="color: var(--text-primary);">Analyzing SEO from your channel's top 30 videos...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -706,13 +783,13 @@
                     <!-- Overall Score -->
                     <div class="linkedin-card p-6 fade-in">
                         <h3 class="section-title mb-4">
-                            <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                            <i class="fas fa-chart-bar mr-2" style="color: var(--youtube-red);"></i>
                             Average SEO Scores (Top 30 Videos)
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                             <div class="text-center">
                                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall SEO Score</p>
-                                <p class="text-4xl font-bold" style="color: var(--linkedin-blue);" id="avgOverallSEOScore">-</p>
+                                <p class="text-4xl font-bold" style="color: var(--youtube-red);" id="avgOverallSEOScore">-</p>
                                 <p class="text-xs mt-2" style="color: var(--text-muted);" id="videosAnalyzedCount">-</p>
                             </div>
                             <div class="text-center">
@@ -773,7 +850,7 @@
                     <!-- Top 30 Videos Overview -->
                     <div class="linkedin-card p-6 fade-in">
                         <h3 class="section-title mb-4">
-                            <i class="fas fa-video mr-2" style="color: var(--linkedin-blue);"></i>
+                            <i class="fas fa-video mr-2" style="color: var(--youtube-red);"></i>
                             Top 30 Videos - Full Overview
                         </h3>
                         <p class="text-sm mb-4" style="color: var(--text-secondary);">
@@ -880,9 +957,9 @@
             <!-- Growth Advisor Tab -->
             <div id="tab-content-growth" class="tab-content hidden">
                 <!-- Hero Section -->
-                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.15) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.15) 0%, rgba(255, 0, 0, 0.05) 100%);">
                     <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
-                        <i class="fas fa-rocket mr-3" style="color: var(--linkedin-blue);"></i>
+                        <i class="fas fa-rocket mr-3" style="color: var(--youtube-red);"></i>
                         Channel Growth Advisor
                     </h2>
                     <p class="text-lg mb-4" style="color: var(--text-secondary);">
@@ -895,7 +972,7 @@
 
                 <!-- Loading Status -->
                 <div id="growthLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
-                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--youtube-red);"></i>
                     <p class="text-lg" style="color: var(--text-primary);">Analyzing your channel for growth opportunities...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -906,7 +983,7 @@
                     <!-- Growth Score Overview -->
                     <div class="linkedin-card p-6 fade-in">
                         <h3 class="section-title mb-4">
-                            <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                            <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                             Channel Growth Health Score
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-6" id="growthScoreCards">
@@ -974,7 +1051,7 @@
                     <!-- Description Optimization -->
                     <div class="linkedin-card p-6 fade-in">
                         <h3 class="section-title mb-4">
-                            <i class="fas fa-file-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                            <i class="fas fa-file-alt mr-2" style="color: var(--youtube-red);"></i>
                             Description Optimization for Discoverability
                         </h3>
                         <div id="descriptionAnalysis" class="space-y-4">
@@ -983,7 +1060,7 @@
                     </div>
 
                     <!-- Action Plan -->
-                    <div class="linkedin-card p-6 fade-in" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                    <div class="linkedin-card p-6 fade-in" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, rgba(255, 0, 0, 0.05) 100%);">
                         <h3 class="section-title mb-4">
                             <i class="fas fa-tasks mr-2" style="color: var(--success-green);"></i>
                             Your 3-Step Action Plan
@@ -1010,9 +1087,9 @@
             <!-- Upload Schedule Tab -->
             <div id="tab-content-schedule" class="tab-content hidden">
                 <!-- Hero Section -->
-                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, rgba(255, 0, 0, 0.05) 100%);">
                     <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
-                        <i class="fas fa-calendar-alt mr-3" style="color: var(--linkedin-blue);"></i>
+                        <i class="fas fa-calendar-alt mr-3" style="color: var(--youtube-red);"></i>
                         Upload Schedule Analysis
                     </h2>
                     <p class="text-lg mb-4" style="color: var(--text-secondary);">
@@ -1022,7 +1099,7 @@
 
                 <!-- Loading Status -->
                 <div id="scheduleLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
-                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--youtube-red);"></i>
                     <p class="text-lg" style="color: var(--text-primary);">Loading upload schedule data...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1033,14 +1110,14 @@
                     <!-- Upload Time Summary -->
                     <div class="linkedin-card p-6 fade-in">
                         <h3 class="section-title mb-4">
-                            <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                            <i class="fas fa-chart-bar mr-2" style="color: var(--youtube-red);"></i>
                             Upload Time Summary
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                             <!-- Best Upload Days -->
                             <div class="p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
                                 <h4 class="font-semibold mb-3 flex items-center" style="color: var(--text-primary);">
-                                    <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                                    <i class="fas fa-calendar-check mr-2" style="color: var(--youtube-red);"></i>
                                     Most Active Upload Days
                                 </h4>
                                 <div id="bestUploadDays" class="space-y-2">
@@ -1078,7 +1155,7 @@
                     <div class="linkedin-card p-6 fade-in">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="section-title">
-                                <i class="fas fa-list mr-2" style="color: var(--linkedin-blue);"></i>
+                                <i class="fas fa-list mr-2" style="color: var(--youtube-red);"></i>
                                 All Videos Upload Schedule
                             </h3>
                             <div class="flex items-center space-x-4">
@@ -1142,9 +1219,9 @@
             <!-- Best Upload Times Tab -->
             <div id="tab-content-best-times" class="tab-content hidden">
                 <!-- Hero Section -->
-                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.15) 0%, rgba(10, 102, 194, 0.05) 100%);">
+                <div class="linkedin-card p-8 mb-6 fade-in text-center" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.15) 0%, rgba(255, 0, 0, 0.05) 100%);">
                     <h2 class="text-3xl font-bold mb-3" style="color: var(--text-primary);">
-                        <i class="fas fa-clock mr-3" style="color: var(--linkedin-blue);"></i>
+                        <i class="fas fa-clock mr-3" style="color: var(--youtube-red);"></i>
                         Best Upload Times for Next Months
                     </h2>
                     <p class="text-lg mb-4" style="color: var(--text-secondary);">
@@ -1157,7 +1234,7 @@
 
                 <!-- Loading Status -->
                 <div id="bestTimesLoadingStatus" class="linkedin-card p-6 mb-6 fade-in text-center">
-                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-spinner fa-spin text-3xl mb-4" style="color: var(--youtube-red);"></i>
                     <p class="text-lg" style="color: var(--text-primary);">Analyzing best upload times...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1173,7 +1250,7 @@
             <!-- Revenue Tab -->
             <div id="tab-content-revenue" class="tab-content hidden">
                 <div id="revenueLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating revenue intelligence...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1187,7 +1264,7 @@
             <!-- Performance Analytics Tab -->
             <div id="tab-content-performance" class="tab-content hidden">
                 <div id="performanceLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating performance analytics...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1201,7 +1278,7 @@
             <!-- Video-Level Intelligence Tab -->
             <div id="tab-content-video-intelligence" class="tab-content hidden">
                 <div id="videoIntelligenceLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating video-level intelligence...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1215,7 +1292,7 @@
             <!-- Niche Intelligence Tab -->
             <div id="tab-content-niche-intelligence" class="tab-content hidden">
                 <div id="nicheIntelligenceLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating niche intelligence...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1229,7 +1306,7 @@
             <!-- Monetization Modeling Tab -->
             <div id="tab-content-monetization-modeling" class="tab-content hidden">
                 <div id="monetizationModelingLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating monetization modeling...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1243,7 +1320,7 @@
             <!-- Geographic Intelligence Tab -->
             <div id="tab-content-geographic-intelligence" class="tab-content hidden">
                 <div id="geographicIntelligenceLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating geographic intelligence...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1257,7 +1334,7 @@
             <!-- Risk & Stability Analysis Tab -->
             <div id="tab-content-risk-stability" class="tab-content hidden">
                 <div id="riskStabilityLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating risk and stability analysis...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1271,7 +1348,7 @@
             <!-- Competitive Intelligence Tab -->
             <div id="tab-content-competitive-intelligence" class="tab-content hidden">
                 <div id="competitiveIntelligenceLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating competitive intelligence...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1285,7 +1362,7 @@
             <!-- Advanced Modeling Tab -->
             <div id="tab-content-advanced-modeling" class="tab-content hidden">
                 <div id="advancedModelingLoading" class="text-center py-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--linkedin-blue);"></div>
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2" style="border-color: var(--youtube-red);"></div>
                     <p class="text-lg mt-4" style="color: var(--text-primary);">Calculating advanced modeling...</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">This may take a few moments</p>
                 </div>
@@ -1299,6 +1376,54 @@
     </div>
 
     <script>
+        // Theme Management
+        (function() {
+            // Get saved theme or default to light
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const html = document.documentElement;
+            
+            // Apply saved theme
+            if (savedTheme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                updateThemeIcon('dark');
+            } else {
+                html.removeAttribute('data-theme');
+                updateThemeIcon('light');
+            }
+            
+            // Theme toggle function
+            function toggleTheme() {
+                const currentTheme = html.getAttribute('data-theme');
+                if (currentTheme === 'dark') {
+                    html.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                    updateThemeIcon('light');
+                } else {
+                    html.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    updateThemeIcon('dark');
+                }
+            }
+            
+            // Update theme icon
+            function updateThemeIcon(theme) {
+                const icon = document.getElementById('themeIcon');
+                if (icon) {
+                    if (theme === 'dark') {
+                        icon.className = 'fas fa-sun';
+                    } else {
+                        icon.className = 'fas fa-moon';
+                    }
+                }
+            }
+            
+            // Add click event to theme toggle
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+        })();
+        
         // Ensure Chart.js is loaded before app.js
         (function() {
             function loadAppJS() {

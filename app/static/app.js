@@ -282,10 +282,10 @@ function displayStrategyBlueprint(blueprint) {
     const engagementTactics = blueprint.engagement_tactics || [];
     
     container.innerHTML = `
-        <div class="linkedin-card p-6 mb-6" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.1) 0%, rgba(10, 102, 194, 0.05) 100%); border: 1px solid rgba(10, 102, 194, 0.2);">
+        <div class="mb-6">
             <div class="flex items-center mb-6">
-                <div class="flex items-center justify-center w-12 h-12 rounded-full mr-4" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.2) 0%, rgba(10, 102, 194, 0.1) 100%);">
-                    <i class="fas fa-list-check text-xl" style="color: var(--linkedin-blue);"></i>
+                <div class="flex items-center justify-center w-12 h-12 rounded-full mr-4" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.2) 0%, rgba(255, 0, 0, 0.1) 100%);">
+                    <i class="fas fa-list-check text-xl" style="color: var(--youtube-red);"></i>
                 </div>
                 <div>
                     <h4 class="text-2xl font-bold mb-1" style="color: var(--text-primary);">
@@ -294,103 +294,135 @@ function displayStrategyBlueprint(blueprint) {
                     <p class="text-sm" style="color: var(--text-secondary);">Follow these steps to optimize your channel strategy</p>
                 </div>
             </div>
-            <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 ${playbook.length > 0 
                     ? (() => {
-                        let stepNumber = 0;
-                        let lastWasMainStep = false;
-                        return playbook.map((step, index) => {
-                            // Skip empty strings
-                            if (!step || step.trim() === '') {
-                                return '';
-                            }
+                        // Group steps: collect main steps with their sub-steps
+                        const steps = [];
+                        let currentStep = null;
+                        
+                        playbook.forEach((step) => {
+                            if (!step || step.trim() === '') return;
                             
                             const trimmedStep = step.trim();
-                            
-                            // Detect step type for icon
-                            const stepText = trimmedStep.toLowerCase();
-                            let icon = 'fa-circle-check';
-                            let iconColor = 'var(--linkedin-blue)';
-                            
-                            if (stepText.includes('content') || stepText.includes('video')) {
-                                icon = 'fa-video';
-                                iconColor = 'var(--accent-blue)';
-                            } else if (stepText.includes('title') || stepText.includes('seo')) {
-                                icon = 'fa-heading';
-                                iconColor = 'var(--success-green)';
-                            } else if (stepText.includes('thumbnail') || stepText.includes('image')) {
-                                icon = 'fa-image';
-                                iconColor = 'var(--warning-yellow)';
-                            } else if (stepText.includes('schedule') || stepText.includes('time') || stepText.includes('upload')) {
-                                icon = 'fa-calendar-alt';
-                                iconColor = 'var(--linkedin-blue)';
-                            } else if (stepText.includes('engage') || stepText.includes('comment') || stepText.includes('like')) {
-                                icon = 'fa-heart';
-                                iconColor = '#f85149';
-                            } else if (stepText.includes('analyze') || stepText.includes('track') || stepText.includes('monitor')) {
-                                icon = 'fa-chart-line';
-                                iconColor = 'var(--success-green)';
-                            } else if (stepText.includes('focus') || stepText.includes('cluster') || stepText.includes('topic')) {
-                                icon = 'fa-tags';
-                                iconColor = 'var(--accent-blue)';
-                            }
-                            
-                            // Check if it's a main step (starts with number like "1. Upload Schedule:")
                             const mainStepMatch = trimmedStep.match(/^(\d+)\.\s*(.+)/);
-                            const isSubStep = step.startsWith('   -') || step.startsWith('  -');
+                            const isSubStep = step.startsWith('   -') || step.startsWith('  -') || step.startsWith('-');
                             
                             if (mainStepMatch) {
-                                stepNumber = parseInt(mainStepMatch[1]);
-                                lastWasMainStep = true;
+                                // Save previous step if exists
+                                if (currentStep) {
+                                    steps.push(currentStep);
+                                }
+                                
+                                // Start new step
+                                const stepNumber = parseInt(mainStepMatch[1]);
                                 const stepTitle = mainStepMatch[2];
                                 
-                                return `
-                                    <div class="relative pl-12 pb-4" style="border-left: 3px solid rgba(10, 102, 194, 0.3);">
-                                        <div class="absolute left-0 top-0 flex items-center justify-center w-10 h-10 rounded-full font-bold text-base transition-all duration-300 hover:scale-110" 
-                                             style="background: linear-gradient(135deg, ${iconColor} 0%, ${iconColor}dd 100%); color: white; transform: translateX(-50%); box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3);">
-                                            ${stepNumber}
-                                        </div>
-                                        <div class="rounded-lg p-5 shadow-sm hover:shadow-lg transition-all duration-300" 
-                                             style="background: rgba(22, 27, 34, 0.6); border: 1px solid rgba(10, 102, 194, 0.3);">
-                                            <div class="flex items-start">
-                                                <div class="flex items-center justify-center w-10 h-10 rounded-lg mr-4 flex-shrink-0" style="background: rgba(10, 102, 194, 0.1);">
-                                                    <i class="fas ${icon} text-lg" style="color: ${iconColor};"></i>
-                                                </div>
-                                                <div class="flex-1">
-                                                    <p class="font-bold leading-relaxed mb-0" style="color: var(--text-primary); font-size: 16px;">${escapeHtml(stepTitle)}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `;
-                            } else if (isSubStep) {
-                                lastWasMainStep = false;
-                                const subStepText = trimmedStep.replace(/^[-•]\s*/, '');
+                                // Detect step type for icon
+                                const stepText = stepTitle.toLowerCase();
+                                let icon = 'fa-circle-check';
+                                let iconColor = 'var(--youtube-red)';
+                                let bgGradient = 'linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, rgba(255, 0, 0, 0.05) 100%)';
+                                let borderColor = 'rgba(255, 0, 0, 0.2)';
                                 
-                                return `
-                                    <div class="relative pl-12 pb-2">
-                                        <div class="flex items-start ml-6">
-                                            <div class="flex items-center justify-center w-5 h-5 rounded-full mr-3 mt-0.5 flex-shrink-0" style="background: rgba(10, 102, 194, 0.2);">
-                                                <i class="fas fa-check text-xs" style="color: var(--linkedin-blue);"></i>
-                                            </div>
-                                            <p class="flex-1 leading-relaxed" style="color: var(--text-secondary); font-size: 14px;">${escapeHtml(subStepText)}</p>
-                                        </div>
-                                    </div>
-                                `;
-                            } else {
-                                // Regular text line
-                                return `
-                                    <div class="relative pl-12 pb-2">
-                                        <div class="flex items-start ml-6">
-                                            <div class="w-1.5 h-1.5 rounded-full mr-3 mt-2 flex-shrink-0" style="background: ${iconColor};"></div>
-                                            <p class="flex-1 leading-relaxed" style="color: var(--text-secondary); font-size: 14px;">${escapeHtml(trimmedStep)}</p>
-                                        </div>
-                                    </div>
-                                `;
+                                if (stepText.includes('content') || stepText.includes('video')) {
+                                    icon = 'fa-video';
+                                    iconColor = 'var(--accent-blue)';
+                                    bgGradient = 'linear-gradient(135deg, rgba(62, 166, 255, 0.1) 0%, rgba(62, 166, 255, 0.05) 100%)';
+                                    borderColor = 'rgba(62, 166, 255, 0.2)';
+                                } else if (stepText.includes('title') || stepText.includes('seo')) {
+                                    icon = 'fa-heading';
+                                    iconColor = 'var(--success-green)';
+                                    bgGradient = 'linear-gradient(135deg, rgba(0, 212, 170, 0.1) 0%, rgba(0, 212, 170, 0.05) 100%)';
+                                    borderColor = 'rgba(0, 212, 170, 0.2)';
+                                } else if (stepText.includes('thumbnail') || stepText.includes('image')) {
+                                    icon = 'fa-image';
+                                    iconColor = 'var(--warning-yellow)';
+                                    bgGradient = 'linear-gradient(135deg, rgba(255, 165, 0, 0.1) 0%, rgba(255, 165, 0, 0.05) 100%)';
+                                    borderColor = 'rgba(255, 165, 0, 0.2)';
+                                } else if (stepText.includes('schedule') || stepText.includes('time') || stepText.includes('upload')) {
+                                    icon = 'fa-calendar-alt';
+                                    iconColor = 'var(--youtube-red)';
+                                    bgGradient = 'linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, rgba(255, 0, 0, 0.05) 100%)';
+                                    borderColor = 'rgba(255, 0, 0, 0.2)';
+                                } else if (stepText.includes('engage') || stepText.includes('comment') || stepText.includes('like')) {
+                                    icon = 'fa-heart';
+                                    iconColor = '#f85149';
+                                    bgGradient = 'linear-gradient(135deg, rgba(248, 81, 73, 0.1) 0%, rgba(248, 81, 73, 0.05) 100%)';
+                                    borderColor = 'rgba(248, 81, 73, 0.2)';
+                                } else if (stepText.includes('analyze') || stepText.includes('track') || stepText.includes('monitor')) {
+                                    icon = 'fa-chart-line';
+                                    iconColor = 'var(--success-green)';
+                                    bgGradient = 'linear-gradient(135deg, rgba(0, 212, 170, 0.1) 0%, rgba(0, 212, 170, 0.05) 100%)';
+                                    borderColor = 'rgba(0, 212, 170, 0.2)';
+                                } else if (stepText.includes('focus') || stepText.includes('cluster') || stepText.includes('topic')) {
+                                    icon = 'fa-tags';
+                                    iconColor = 'var(--accent-blue)';
+                                    bgGradient = 'linear-gradient(135deg, rgba(62, 166, 255, 0.1) 0%, rgba(62, 166, 255, 0.05) 100%)';
+                                    borderColor = 'rgba(62, 166, 255, 0.2)';
+                                }
+                                
+                                currentStep = {
+                                    number: stepNumber,
+                                    title: stepTitle,
+                                    icon: icon,
+                                    iconColor: iconColor,
+                                    bgGradient: bgGradient,
+                                    borderColor: borderColor,
+                                    subSteps: []
+                                };
+                            } else if (isSubStep && currentStep) {
+                                const subStepText = trimmedStep.replace(/^[-•]\s*/, '').trim();
+                                if (subStepText) {
+                                    currentStep.subSteps.push(subStepText);
+                                }
+                            } else if (currentStep && !isSubStep) {
+                                // Regular text line - add as sub-step
+                                currentStep.subSteps.push(trimmedStep);
                             }
-                        }).filter(html => html !== '').join('');
+                        });
+                        
+                        // Don't forget the last step
+                        if (currentStep) {
+                            steps.push(currentStep);
+                        }
+                        
+                        // Render steps as cards
+                        return steps.map(step => {
+                            const subStepsHtml = step.subSteps.length > 0 
+                                ? `<div class="mt-4 space-y-2">
+                                    ${step.subSteps.map(subStep => `
+                                        <div class="flex items-start">
+                                            <div class="flex items-center justify-center w-5 h-5 rounded-full mr-3 mt-0.5 flex-shrink-0" style="background: ${step.iconColor}20; border: 1px solid ${step.iconColor}40;">
+                                                <i class="fas fa-check text-xs" style="color: ${step.iconColor};"></i>
+                                            </div>
+                                            <p class="flex-1 leading-relaxed text-sm" style="color: var(--text-secondary);">${escapeHtml(subStep)}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>`
+                                : '';
+                            
+                            return `
+                                <div class="linkedin-card p-6 fade-in" style="background: ${step.bgGradient}; border: 1px solid ${step.borderColor}; transition: all 0.3s ease;">
+                                    <div class="flex items-start mb-3">
+                                        <div class="flex items-center justify-center w-12 h-12 rounded-lg mr-4 flex-shrink-0" style="background: ${step.iconColor}20; border: 2px solid ${step.borderColor};">
+                                            <i class="fas ${step.icon} text-xl" style="color: ${step.iconColor};"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center mb-2">
+                                                <span class="flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm mr-3" style="background: ${step.iconColor}; color: white;">
+                                                    ${step.number}
+                                                </span>
+                                                <h5 class="font-bold text-lg leading-tight" style="color: var(--text-primary);">${escapeHtml(step.title)}</h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ${subStepsHtml}
+                                </div>
+                            `;
+                        }).join('');
                     })()
-                    : '<div class="text-center py-8"><p style="color: var(--text-muted);"><i class="fas fa-inbox mr-2"></i>No playbook available</p></div>'
+                    : '<div class="col-span-2 text-center py-8"><p style="color: var(--text-muted);"><i class="fas fa-inbox mr-2"></i>No playbook available</p></div>'
                 }
             </div>
         </div>
@@ -398,7 +430,7 @@ function displayStrategyBlueprint(blueprint) {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="linkedin-card p-6">
                 <h4 class="font-bold mb-3" style="color: var(--text-primary);">
-                    <i class="fas fa-calendar mr-2" style="color: var(--linkedin-blue);"></i>Upload Schedule
+                    <i class="fas fa-calendar mr-2" style="color: var(--youtube-red);"></i>Upload Schedule
                 </h4>
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Days: ${(uploadSchedule.recommended_days || []).join(', ') || 'N/A'}</p>
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Hours: ${(uploadSchedule.recommended_hours || []).join(', ') || 'N/A'}</p>
@@ -506,7 +538,7 @@ function createTimingHeatmap(heatmapData, timezone = 'Pakistan Time (PKT)') {
     let tableHTML = `
         <div class="mb-4">
             <p class="text-sm mb-2" style="color: var(--text-secondary);">
-                <i class="fas fa-clock mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-clock mr-2" style="color: var(--youtube-red);"></i>
                 All times shown in <strong style="color: var(--text-primary);">${timezone}</strong>
             </p>
         </div>
@@ -531,10 +563,10 @@ function createTimingHeatmap(heatmapData, timezone = 'Pakistan Time (PKT)') {
             const intensity = maxValue > 0 ? value / maxValue : 0;
             // Use LinkedIn blue gradient for dark mode
             const bgColor = intensity > 0.7 
-                ? `rgba(10, 102, 194, ${0.6 + intensity * 0.4})` 
+                ? `rgba(255, 0, 0, ${0.6 + intensity * 0.4})` 
                 : intensity > 0.3 
-                    ? `rgba(10, 102, 194, ${0.3 + intensity * 0.3})`
-                    : `rgba(10, 102, 194, ${intensity * 0.2})`;
+                    ? `rgba(255, 0, 0, ${0.3 + intensity * 0.3})`
+                    : `rgba(255, 0, 0, ${intensity * 0.2})`;
             const textColor = intensity > 0.5 ? '#ffffff' : 'var(--text-primary)';
             const utcHour = (hour - 5 + 24) % 24;
             tableHTML += `<td class="p-2 border text-center font-semibold cursor-pointer hover:opacity-80 transition-opacity" 
@@ -634,8 +666,8 @@ function createTopicChart(clusters) {
             datasets: [{
                 label: 'Average Views',
                 data: clusters.map(c => c.avg_views),
-                backgroundColor: 'rgba(10, 102, 194, 0.6)',
-                borderColor: 'rgba(10, 102, 194, 1)',
+                backgroundColor: 'rgba(255, 0, 0, 0.6)',
+                borderColor: 'rgba(255, 0, 0, 1)',
                 borderWidth: 2
             }]
         },
@@ -695,7 +727,7 @@ function displayEngagementAnalysis(engagement) {
         </div>
         <div class="stat-card p-6 rounded-lg">
             <p class="metric-label">Average Comment Rate</p>
-            <p class="metric-value" style="color: var(--linkedin-blue);">${(engagement.avg_comment_rate * 100).toFixed(2)}%</p>
+            <p class="metric-value" style="color: var(--youtube-red);">${(engagement.avg_comment_rate * 100).toFixed(2)}%</p>
         </div>
     `;
 
@@ -730,13 +762,13 @@ function createEngagementChart(engagement) {
                 ],
                 backgroundColor: [
                     'rgba(248, 81, 73, 0.6)',
-                    'rgba(10, 102, 194, 0.6)',
+                    'rgba(255, 0, 0, 0.6)',
                     'rgba(210, 153, 34, 0.6)',
                     'rgba(88, 166, 255, 0.6)'
                 ],
                 borderColor: [
                     '#f85149',
-                    '#0a66c2',
+                    '#ff0000',
                     '#d29922',
                     '#58a6ff'
                 ],
@@ -832,8 +864,8 @@ function createShortsLongChart(comparison) {
                 {
                     label: 'Avg Views (K)',
                     data: [comparison.shorts_avg_views / 1000, comparison.long_avg_views / 1000],
-                    backgroundColor: 'rgba(10, 102, 194, 0.6)',
-                    borderColor: '#0a66c2',
+                    backgroundColor: 'rgba(255, 0, 0, 0.6)',
+                    borderColor: '#ff0000',
                     borderWidth: 2
                 }
             ]
@@ -908,7 +940,7 @@ function displayMetadataAnalysis(metadata) {
                     ${Object.entries(metadata.hook_styles).map(([hook, count]) => 
                         `<div class="flex justify-between p-2 rounded" style="background-color: var(--dark-surface-hover);">
                             <span style="color: var(--text-secondary);">${hook.replace('_', ' ')}</span>
-                            <span class="font-semibold" style="color: var(--linkedin-blue);">${count}</span>
+                            <span class="font-semibold" style="color: var(--youtube-red);">${count}</span>
                         </div>`
                     ).join('')}
                 </div>
@@ -1084,7 +1116,7 @@ function switchTab(tabName) {
     if (selectedButton) {
         selectedButton.classList.add('active');
         selectedButton.style.color = 'var(--text-primary)';
-        selectedButton.style.borderBottomColor = 'var(--linkedin-blue)';
+        selectedButton.style.borderBottomColor = 'var(--youtube-red)';
     }
     
     currentTab = tabName;
@@ -1212,8 +1244,8 @@ function updateNicheLeaderboard(results) {
                         <div class="flex items-center justify-between p-4 rounded-lg" style="background-color: var(--dark-surface-hover); border: 1px solid var(--dark-border);">
                             <div class="flex items-center space-x-4">
                                 <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold" 
-                                     style="background-color: ${idx === 0 ? 'rgba(210, 153, 34, 0.2)' : 'rgba(10, 102, 194, 0.2)'}; 
-                                            color: ${idx === 0 ? 'var(--warning-yellow)' : 'var(--linkedin-blue)'};">
+                                     style="background-color: ${idx === 0 ? 'rgba(210, 153, 34, 0.2)' : 'rgba(255, 0, 0, 0.2)'}; 
+                                            color: ${idx === 0 ? 'var(--warning-yellow)' : 'var(--youtube-red)'};">
                                     ${idx + 1}
                                 </div>
                                 <div>
@@ -1241,7 +1273,7 @@ function updateNicheLeaderboard(results) {
                 </div>
                 <div class="linkedin-card p-4 text-center">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Baseline Views</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">
                         ${formatNumber(ranking.baseline_views || 0)}
                     </p>
                 </div>
@@ -1301,11 +1333,11 @@ function createPostingFrequencyChart(frequency) {
             datasets: [{
                 data: [avgPerWeek, Math.max(0, 7 - avgPerWeek)],
                 backgroundColor: [
-                    'rgba(10, 102, 194, 0.8)',
+                    'rgba(255, 0, 0, 0.8)',
                     'rgba(48, 54, 61, 0.3)'
                 ],
                 borderColor: [
-                    '#0a66c2',
+                    '#ff0000',
                     '#30363d'
                 ],
                 borderWidth: 2
@@ -1391,8 +1423,8 @@ function createWeeklyPatternChart(timing) {
                 data: dayCounts,
                 backgroundColor: days.map((day, idx) => 
                     bestDays.includes(day) 
-                        ? 'rgba(10, 102, 194, 0.8)' 
-                        : 'rgba(10, 102, 194, 0.4)'
+                        ? 'rgba(255, 0, 0, 0.8)' 
+                        : 'rgba(255, 0, 0, 0.4)'
                 ),
                 borderColor: '#0a66c2',
                 borderWidth: 2
@@ -1447,7 +1479,7 @@ function createMonthlyCalendarView(timing, frequency) {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="linkedin-card p-6">
                 <h5 class="font-semibold mb-4" style="color: var(--text-primary);">
-                    <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-calendar-check mr-2" style="color: var(--youtube-red);"></i>
                     Recommended Schedule
                 </h5>
                 <div class="space-y-3">
@@ -1589,7 +1621,7 @@ async function initializeSEOStudio() {
     } else {
         if (loadingStatus) {
             loadingStatus.innerHTML = `
-                <i class="fas fa-info-circle text-3xl mb-4" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle text-3xl mb-4" style="color: var(--youtube-red);"></i>
                 <p class="text-lg" style="color: var(--text-primary);">No channel analysis found</p>
                 <p class="text-sm mt-2" style="color: var(--text-muted);">Please analyze a channel first to see SEO insights</p>
             `;
@@ -1808,7 +1840,7 @@ function displayTopVideosList(videos) {
                                 <p class="font-semibold text-xs" style="color: var(--text-primary);">
                                     ${uploadDay}<br/>
                                     ${uploadDate}<br/>
-                                    <span style="color: var(--linkedin-blue);">${uploadHour}</span>
+                                    <span style="color: var(--youtube-red);">${uploadHour}</span>
                                 </p>
                             </div>
                             <div>
@@ -1851,7 +1883,7 @@ function displayTopVideosList(videos) {
                             <a href="https://youtube.com/watch?v=${escapeHtml(video.id)}" 
                                target="_blank" 
                                class="text-xs flex items-center space-x-1"
-                               style="color: var(--linkedin-blue);">
+                               style="color: var(--youtube-red);">
                                 <i class="fas fa-external-link-alt"></i>
                                 <span>Watch on YouTube</span>
                             </a>
@@ -1906,13 +1938,13 @@ function displayChannelSEOPatterns(patterns) {
         insightsPanel.className = 'linkedin-card p-6 mb-6 fade-in';
         insightsPanel.innerHTML = `
             <h3 class="section-title mb-4">
-                <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-bar mr-2" style="color: var(--youtube-red);"></i>
                 SEO Patterns from Your Top 30 Videos
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
                     <p class="text-xs mb-1" style="color: var(--text-secondary);">Avg Title Length</p>
-                    <p class="text-xl font-bold" style="color: var(--linkedin-blue);">${patterns.avg_title_length.toFixed(0)} chars</p>
+                    <p class="text-xl font-bold" style="color: var(--youtube-red);">${patterns.avg_title_length.toFixed(0)} chars</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
                     <p class="text-xs mb-1" style="color: var(--text-secondary);">Avg Description Length</p>
@@ -2064,7 +2096,7 @@ function displaySEOResults(result) {
         if (titleSuggestions) {
             titleSuggestions.innerHTML = result.improvements.title?.map(s => 
                 `<p class="text-sm flex items-start" style="color: var(--text-secondary);">
-                    <i class="fas fa-arrow-right mr-2 mt-1" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-arrow-right mr-2 mt-1" style="color: var(--youtube-red);"></i>
                     ${escapeHtml(s)}
                 </p>`
             ).join('') || '<p class="text-sm" style="color: var(--text-muted);">No suggestions</p>';
@@ -2074,7 +2106,7 @@ function displaySEOResults(result) {
         if (descSuggestions) {
             descSuggestions.innerHTML = result.improvements.description?.map(s => 
                 `<p class="text-sm flex items-start" style="color: var(--text-secondary);">
-                    <i class="fas fa-arrow-right mr-2 mt-1" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-arrow-right mr-2 mt-1" style="color: var(--youtube-red);"></i>
                     ${escapeHtml(s)}
                 </p>`
             ).join('') || '<p class="text-sm" style="color: var(--text-muted);">No suggestions</p>';
@@ -2084,7 +2116,7 @@ function displaySEOResults(result) {
         if (tagSuggestions) {
             tagSuggestions.innerHTML = result.improvements.tags?.map(s => 
                 `<p class="text-sm flex items-start" style="color: var(--text-secondary);">
-                    <i class="fas fa-arrow-right mr-2 mt-1" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-arrow-right mr-2 mt-1" style="color: var(--youtube-red);"></i>
                     ${escapeHtml(s)}
                 </p>`
             ).join('') || '<p class="text-sm" style="color: var(--text-muted);">No suggestions</p>';
@@ -2160,7 +2192,7 @@ function displayABTestResults(result) {
     
     container.classList.remove('hidden');
     
-    const winnerColor = result.winner === 'A' ? 'var(--success-green)' : 'var(--linkedin-blue)';
+    const winnerColor = result.winner === 'A' ? 'var(--success-green)' : 'var(--youtube-red)';
     
     container.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -2207,7 +2239,7 @@ function displayABTestResults(result) {
                 </div>
             </div>
         </div>
-        <div class="mt-6 p-4 rounded-lg" style="background-color: rgba(10, 102, 194, 0.1); border: 1px solid var(--linkedin-blue);">
+        <div class="mt-6 p-4 rounded-lg" style="background-color: rgba(255, 0, 0, 0.1); border: 1px solid var(--youtube-red);">
             <p class="font-semibold mb-2" style="color: var(--text-primary);">Recommendation:</p>
             <p style="color: var(--text-secondary);">${escapeHtml(result.recommendation)}</p>
         </div>
@@ -2265,7 +2297,7 @@ function displayChannelKeywordInsights(insights) {
                     <span class="font-semibold" style="color: var(--text-primary);">${escapeHtml(kw.keyword)}</span>
                 </div>
                 <div class="text-right">
-                    <p class="text-sm font-semibold" style="color: var(--linkedin-blue);">${kw.count}x</p>
+                    <p class="text-sm font-semibold" style="color: var(--youtube-red);">${kw.count}x</p>
                     <p class="text-xs" style="color: var(--text-muted);">${(kw.frequency * 100).toFixed(1)}%</p>
                 </div>
             </div>
@@ -2274,7 +2306,7 @@ function displayChannelKeywordInsights(insights) {
         container.innerHTML = `
             <div class="linkedin-card p-6">
                 <h4 class="font-semibold mb-4" style="color: var(--text-primary);">
-                    <i class="fas fa-list-ol mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-list-ol mr-2" style="color: var(--youtube-red);"></i>
                     Top Keywords from Channel's Best Videos (${insights.total_videos_analyzed} videos analyzed)
                 </h4>
                 ${keywordsHTML}
@@ -2334,18 +2366,18 @@ function updateKeywordResearch(results) {
     container.innerHTML = `
         <div class="linkedin-card p-6">
             <h4 class="font-semibold mb-4" style="color: var(--text-primary);">
-                <i class="fas fa-list-ol mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-list-ol mr-2" style="color: var(--youtube-red);"></i>
                 Top Keywords by Frequency
             </h4>
             <div class="flex flex-wrap gap-2 mb-6">
                 ${keywords.slice(0, 30).map((keyword, idx) => {
                     const intensity = idx < 10 ? 'high' : idx < 20 ? 'medium' : 'low';
                     const color = intensity === 'high' 
-                        ? 'var(--linkedin-blue)' 
+                        ? 'var(--youtube-red)' 
                         : intensity === 'medium' 
                             ? 'var(--accent-blue)' 
                             : 'var(--text-secondary)';
-                    return `<span class="badge" style="background-color: rgba(10, 102, 194, ${1 - idx * 0.03}); border-color: ${color}; color: ${color}; font-weight: ${intensity === 'high' ? '600' : '400'};">
+                    return `<span class="badge" style="background-color: rgba(255, 0, 0, ${1 - idx * 0.03}); border-color: ${color}; color: ${color}; font-weight: ${intensity === 'high' ? '600' : '400'};">
                         ${escapeHtml(keyword)} <span style="opacity: 0.7;">(${idx + 1})</span>
                     </span>`;
                 }).join('')}
@@ -2452,7 +2484,7 @@ function updateLongTailKeywords(results) {
                                 </div>
                             </div>
                             <div class="ml-4 text-right">
-                                <span class="badge" style="background-color: rgba(10, 102, 194, 0.2); border-color: ${difficultyColor}; color: ${difficultyColor};">
+                                <span class="badge" style="background-color: rgba(255, 0, 0, 0.2); border-color: ${difficultyColor}; color: ${difficultyColor};">
                                     ${difficulty} Competition
                                 </span>
                             </div>
@@ -2487,7 +2519,7 @@ function updateCompetitorAnalysis(results) {
             ? commonWords.slice(0, 10).map((word, idx) => `
                 <div class="flex items-center justify-between p-2 rounded" style="background-color: var(--dark-surface-hover);">
                     <span class="text-sm" style="color: var(--text-primary);">
-                        <span class="font-bold" style="color: var(--linkedin-blue);">#${idx + 1}</span> ${escapeHtml(word)}
+                        <span class="font-bold" style="color: var(--youtube-red);">#${idx + 1}</span> ${escapeHtml(word)}
                     </span>
                     <span class="badge badge-primary">Top 10%</span>
                 </div>
@@ -2505,7 +2537,7 @@ function updateCompetitorAnalysis(results) {
                     <span class="text-sm capitalize" style="color: var(--text-primary);">
                         ${pattern.replace(/_/g, ' ')}
                     </span>
-                    <span class="badge" style="background-color: rgba(10, 102, 194, 0.2); color: var(--accent-blue);">
+                    <span class="badge" style="background-color: rgba(255, 0, 0, 0.2); color: var(--accent-blue);">
                         ${count}x
                     </span>
                 </div>
@@ -2524,7 +2556,7 @@ function updateCompetitorAnalysis(results) {
         metricsContainer.innerHTML = `
             <div class="text-center p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
                 <p class="text-xs mb-1" style="color: var(--text-secondary);">Avg Title Length</p>
-                <p class="text-xl font-bold" style="color: var(--linkedin-blue);">${avgTitleLength.toFixed(0)}</p>
+                <p class="text-xl font-bold" style="color: var(--youtube-red);">${avgTitleLength.toFixed(0)}</p>
                 <p class="text-xs mt-1" style="color: var(--text-muted);">characters</p>
             </div>
             <div class="text-center p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
@@ -2642,7 +2674,7 @@ function displayShortVideos(data) {
             </div>
             <div class="text-center p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
                 <p class="text-xs mb-1" style="color: var(--text-secondary);">Avg Views</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${formatNumber(summary.avg_views || 0)}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${formatNumber(summary.avg_views || 0)}</p>
             </div>
             <div class="text-center p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
                 <p class="text-xs mb-1" style="color: var(--text-secondary);">Avg Engagement</p>
@@ -2697,7 +2729,7 @@ function renderShortVideosTable() {
                     <a href="${video.video_url || `https://www.youtube.com/watch?v=${video.id}`}" 
                        target="_blank" rel="noopener noreferrer"
                        class="font-semibold hover:underline" 
-                       style="color: var(--linkedin-blue); max-width: 300px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                       style="color: var(--youtube-red); max-width: 300px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
                        title="${video.title}">
                         ${escapeHtml(video.title || 'Untitled')}
                     </a>
@@ -2751,7 +2783,7 @@ function renderShortVideosTable() {
                     <a href="${video.video_url || `https://www.youtube.com/watch?v=${video.id}`}" 
                        target="_blank" rel="noopener noreferrer"
                        class="px-3 py-1 rounded text-sm font-semibold"
-                       style="background-color: var(--linkedin-blue); color: white; display: inline-block;">
+                       style="background-color: var(--youtube-red); color: white; display: inline-block;">
                         <i class="fas fa-external-link-alt mr-1"></i>View
                     </a>
                 </td>
@@ -3231,7 +3263,7 @@ function displayFormatAnalysis(formats) {
         container.innerHTML = `
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface-hover);">
                 <p class="text-sm mb-1" style="color: var(--text-muted);">Format Consistency</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${consistency.toFixed(1)}%</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${consistency.toFixed(1)}%</p>
                 <p class="text-xs mt-1" style="color: var(--text-muted);">Top 3 formats coverage</p>
             </div>
             ${formatsHTML}
@@ -3457,7 +3489,7 @@ function displayTimingSummary(summary) {
             bestDaysContainer.innerHTML = mostActiveDays.map(day => `
                 <div class="flex items-center justify-between p-2 rounded" style="background-color: var(--dark-surface);">
                     <span class="font-semibold" style="color: var(--text-primary);">${escapeHtml(day.day)}</span>
-                    <span class="text-sm" style="color: var(--linkedin-blue);">${day.count} videos</span>
+                    <span class="text-sm" style="color: var(--youtube-red);">${day.count} videos</span>
                 </div>
             `).join('');
         } else {
@@ -3509,9 +3541,9 @@ function displayTimingSummary(summary) {
                     const hour = `${h.toString().padStart(2, '0')}:00`;
                     const count = dayHourMatrix[day][hour] || 0;
                     const intensity = maxCount > 0 ? (count / maxCount) : 0;
-                    const bgColor = intensity > 0.7 ? 'rgba(10, 102, 194, 0.8)' : 
-                                   intensity > 0.4 ? 'rgba(10, 102, 194, 0.5)' : 
-                                   intensity > 0 ? 'rgba(10, 102, 194, 0.2)' : 'transparent';
+                    const bgColor = intensity > 0.7 ? 'rgba(255, 0, 0, 0.8)' : 
+                                   intensity > 0.4 ? 'rgba(255, 0, 0, 0.5)' : 
+                                   intensity > 0 ? 'rgba(255, 0, 0, 0.2)' : 'transparent';
                     tableHTML += `<td class="p-2 text-center" style="background-color: ${bgColor}; color: ${intensity > 0.5 ? 'white' : 'var(--text-primary)'};">${count || ''}</td>`;
                 }
                 tableHTML += '</tr>';
@@ -3541,7 +3573,7 @@ function renderScheduleVideosTable() {
     
     tableBody.innerHTML = filteredScheduleVideos.map(video => {
         const typeColor = video.is_short ? '#ff0000' : 'var(--linkedin-blue)';
-        const typeBgColor = video.is_short ? 'rgba(255, 0, 0, 0.2)' : 'rgba(10, 102, 194, 0.2)';
+        const typeBgColor = video.is_short ? 'rgba(255, 0, 0, 0.2)' : 'rgba(255, 0, 0, 0.2)';
         
         return `
             <tr class="hover:bg-opacity-50" style="border-bottom: 1px solid var(--dark-border); transition: background-color 0.2s;" 
@@ -3559,7 +3591,7 @@ function renderScheduleVideosTable() {
                     <a href="${video.video_url || `https://www.youtube.com/watch?v=${video.id}`}" 
                        target="_blank" rel="noopener noreferrer"
                        class="font-semibold hover:underline" 
-                       style="color: var(--linkedin-blue); max-width: 300px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                       style="color: var(--youtube-red); max-width: 300px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
                        title="${video.title}">
                         ${escapeHtml(video.title || 'Untitled')}
                     </a>
@@ -3586,7 +3618,7 @@ function renderScheduleVideosTable() {
                     <a href="${video.video_url || `https://www.youtube.com/watch?v=${video.id}`}" 
                        target="_blank" rel="noopener noreferrer"
                        class="px-3 py-1 rounded text-sm font-semibold"
-                       style="background-color: var(--linkedin-blue); color: white; display: inline-block;">
+                       style="background-color: var(--youtube-red); color: white; display: inline-block;">
                         <i class="fas fa-external-link-alt mr-1"></i>View
                     </a>
                 </td>
@@ -3677,9 +3709,9 @@ function displayUploadRecommendations(recommendations) {
     // Overall recommendations
     if (bestDays.length > 0 || bestTimes.length > 0) {
         html += `
-            <div class="p-4 rounded-lg mb-4" style="background-color: var(--dark-surface-hover); border-left: 4px solid var(--linkedin-blue);">
+                    <div class="p-4 rounded-lg mb-4" style="background-color: var(--dark-surface-hover); border-left: 4px solid var(--youtube-red);">
                 <h4 class="font-semibold mb-3 flex items-center" style="color: var(--text-primary);">
-                    <i class="fas fa-star mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-star mr-2" style="color: var(--youtube-red);"></i>
                     Overall Best Upload Times
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3691,7 +3723,7 @@ function displayUploadRecommendations(recommendations) {
                                     <div class="flex items-center justify-between p-2 rounded" style="background-color: var(--dark-surface);">
                                         <div class="flex items-center">
                                             <span class="w-6 h-6 rounded-full flex items-center justify-center mr-2 text-xs font-bold" 
-                                                  style="background-color: var(--linkedin-blue); color: white;">${idx + 1}</span>
+                                                  style="background-color: var(--youtube-red); color: white;">${idx + 1}</span>
                                             <span class="font-semibold" style="color: var(--text-primary);">${day.day}</span>
                                         </div>
                                         <span class="text-sm" style="color: var(--success-green);">${formatNumber(day.avg_views)} avg views</span>
@@ -3708,7 +3740,7 @@ function displayUploadRecommendations(recommendations) {
                                     <div class="flex items-center justify-between p-2 rounded" style="background-color: var(--dark-surface);">
                                         <div class="flex items-center">
                                             <span class="w-6 h-6 rounded-full flex items-center justify-center mr-2 text-xs font-bold" 
-                                                  style="background-color: var(--linkedin-blue); color: white;">${idx + 1}</span>
+                                                  style="background-color: var(--youtube-red); color: white;">${idx + 1}</span>
                                             <span class="font-semibold" style="color: var(--text-primary);">${time.time} PKT</span>
                                         </div>
                                         <span class="text-sm" style="color: var(--success-green);">${formatNumber(time.avg_views)} avg views</span>
@@ -3773,9 +3805,9 @@ function displayUploadRecommendations(recommendations) {
     // Long-form specific recommendations
     if (bestDaysLong.length > 0 || bestTimesLong.length > 0) {
         html += `
-            <div class="p-4 rounded-lg mb-4" style="background-color: var(--dark-surface-hover); border-left: 4px solid var(--linkedin-blue);">
+                    <div class="p-4 rounded-lg mb-4" style="background-color: var(--dark-surface-hover); border-left: 4px solid var(--youtube-red);">
                 <h4 class="font-semibold mb-3 flex items-center" style="color: var(--text-primary);">
-                    <i class="fas fa-film mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-film mr-2" style="color: var(--youtube-red);"></i>
                     Best Times for Long-Form Videos
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3787,7 +3819,7 @@ function displayUploadRecommendations(recommendations) {
                                     <div class="flex items-center justify-between p-2 rounded" style="background-color: var(--dark-surface);">
                                         <div class="flex items-center">
                                             <span class="w-6 h-6 rounded-full flex items-center justify-center mr-2 text-xs font-bold" 
-                                                  style="background-color: var(--linkedin-blue); color: white;">${idx + 1}</span>
+                                                  style="background-color: var(--youtube-red); color: white;">${idx + 1}</span>
                                             <span class="font-semibold" style="color: var(--text-primary);">${day.day}</span>
                                         </div>
                                         <span class="text-sm" style="color: var(--success-green);">${formatNumber(day.avg_views)} avg views</span>
@@ -3804,7 +3836,7 @@ function displayUploadRecommendations(recommendations) {
                                     <div class="flex items-center justify-between p-2 rounded" style="background-color: var(--dark-surface);">
                                         <div class="flex items-center">
                                             <span class="w-6 h-6 rounded-full flex items-center justify-center mr-2 text-xs font-bold" 
-                                                  style="background-color: var(--linkedin-blue); color: white;">${idx + 1}</span>
+                                                  style="background-color: var(--youtube-red); color: white;">${idx + 1}</span>
                                             <span class="font-semibold" style="color: var(--text-primary);">${time.time} PKT</span>
                                         </div>
                                         <span class="text-sm" style="color: var(--success-green);">${formatNumber(time.avg_views)} avg views</span>
@@ -3843,9 +3875,9 @@ function displayUploadRecommendations(recommendations) {
         const topDay = bestDays[0];
         const topTime = bestTimes[0];
         html += `
-            <div class="p-4 rounded-lg mt-4" style="background: linear-gradient(135deg, rgba(10, 102, 194, 0.15) 0%, rgba(10, 102, 194, 0.05) 100%); border: 2px solid var(--linkedin-blue);">
+            <div class="p-4 rounded-lg mt-4" style="background: linear-gradient(135deg, rgba(255, 0, 0, 0.15) 0%, rgba(255, 0, 0, 0.05) 100%); border: 2px solid var(--youtube-red);">
                 <h4 class="font-semibold mb-2 flex items-center" style="color: var(--text-primary);">
-                    <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-calendar-check mr-2" style="color: var(--youtube-red);"></i>
                     Recommended Upload Schedule for Next Months
                 </h4>
                 <p class="text-sm mb-3" style="color: var(--text-secondary);">
@@ -3855,7 +3887,7 @@ function displayUploadRecommendations(recommendations) {
                 <div class="flex flex-wrap gap-2">
                     ${bestDays.slice(0, 3).map(day => `
                         <span class="px-3 py-1 rounded text-sm font-semibold" 
-                              style="background-color: var(--linkedin-blue); color: white;">
+                              style="background-color: var(--youtube-red); color: white;">
                             ${day.day}
                         </span>
                     `).join('')}
@@ -4045,29 +4077,29 @@ function displayRevenueIntelligence(data) {
         <!-- Revenue Estimates Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-dollar-sign mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-dollar-sign mr-2" style="color: var(--youtube-red);"></i>
                 Revenue Estimates
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Lifetime Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.lifetime?.estimated || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenue.lifetime?.estimated || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${formatNumber(monetized.monetized_views || 0)} monetized views</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Monthly Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.monthly?.estimated || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenue.monthly?.estimated || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">Est. per month</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Weekly Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.weekly?.estimated || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenue.weekly?.estimated || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">Est. per week</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Daily Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.daily?.estimated || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenue.daily?.estimated || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">Est. per day</p>
                 </div>
             </div>
@@ -4082,7 +4114,7 @@ function displayRevenueIntelligence(data) {
                     </div>
                     <div class="text-center flex-1 border-l border-r" style="border-color: var(--dark-border);">
                         <p class="text-xs mb-1" style="color: var(--text-muted);">Mid Estimate</p>
-                        <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenue.range?.mid || 0)}</p>
+                        <p class="text-lg font-bold" style="color: var(--youtube-red);">$${formatNumber(revenue.range?.mid || 0)}</p>
                     </div>
                     <div class="text-center flex-1">
                         <p class="text-xs mb-1" style="color: var(--text-muted);">High Estimate</p>
@@ -4095,7 +4127,7 @@ function displayRevenueIntelligence(data) {
         <!-- Monetized Views & RPM Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-bar mr-2" style="color: var(--youtube-red);"></i>
                 Monetized Views & RPM Analysis
             </h2>
             
@@ -4108,7 +4140,7 @@ function displayRevenueIntelligence(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Adjusted RPM</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${rpm.final_rpm?.toFixed(2) || '0.00'}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${rpm.final_rpm?.toFixed(2) || '0.00'}</p>
                     <p class="text-xs mt-2" style="color: var(--text-muted);">Base RPM: $${rpm.base?.toFixed(2) || '0.00'}</p>
                 </div>
             </div>
@@ -4161,14 +4193,14 @@ function displayRevenueIntelligence(data) {
         <!-- Revenue Metrics Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                 Revenue Metrics & Analytics
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Confidence Score</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${metrics.confidence_score?.score || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${metrics.confidence_score?.score || 0}/100</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${metrics.confidence_score?.level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -4185,7 +4217,7 @@ function displayRevenueIntelligence(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Stability Score</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${metrics.stability_score?.score || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${metrics.stability_score?.score || 0}/100</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${metrics.stability_score?.level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -4205,7 +4237,7 @@ function displayRevenueIntelligence(data) {
         <!-- Sensitivity Analysis Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-sliders-h mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-sliders-h mr-2" style="color: var(--youtube-red);"></i>
                 Revenue Sensitivity Simulator
             </h2>
             
@@ -4261,7 +4293,7 @@ function displayRevenueIntelligence(data) {
         html += `
             <div class="linkedin-card p-6 mb-6 fade-in">
                 <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                    <i class="fas fa-list mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-list mr-2" style="color: var(--youtube-red);"></i>
                     Top Videos Revenue Breakdown
                 </h2>
                 <div class="overflow-x-auto">
@@ -4284,7 +4316,7 @@ function displayRevenueIntelligence(data) {
                     <td class="py-3 px-4 text-sm">${index + 1}. ${escapeHtml(video.title)}</td>
                     <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views)}</td>
                     <td class="py-3 px-4 text-sm text-right">${formatNumber(video.monetized_views)}</td>
-                    <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(video.estimated_revenue)}</td>
+                    <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(video.estimated_revenue)}</td>
                     <td class="py-3 px-4 text-sm text-center">
                         <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.is_short ? '#f85149' : 'var(--linkedin-blue)'}; color: white;">
                             ${video.is_short ? 'Short' : 'Long'}
@@ -4419,14 +4451,14 @@ function displayPerformanceAnalytics(data) {
         <!-- Total Views Tracker Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-eye mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-eye mr-2" style="color: var(--youtube-red);"></i>
                 Total Channel Views Tracker
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Views</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${formatNumber(viewsTracker.total_views || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${formatNumber(viewsTracker.total_views || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Last 30 Days</p>
@@ -4461,7 +4493,7 @@ function displayPerformanceAnalytics(data) {
         <!-- Growth Trend Monitor Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                 Channel Growth Trend Monitor
             </h2>
             
@@ -4476,7 +4508,7 @@ function displayPerformanceAnalytics(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Percentage</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">
                         ${(growthTrend.growth_percentage || 0) > 0 ? '+' : ''}${growthTrend.growth_percentage?.toFixed(2) || 0}%
                     </p>
                     <p class="text-xs mt-2" style="color: var(--text-muted);">Recent Avg: ${formatNumber(growthTrend.recent_avg_views || 0)}</p>
@@ -4488,14 +4520,14 @@ function displayPerformanceAnalytics(data) {
         <!-- Subscriber Growth Rate Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-users mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-users mr-2" style="color: var(--youtube-red);"></i>
                 Subscriber Growth Rate Tracker
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Subscribers</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${formatNumber(subscriberGrowth.current_subscribers || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${formatNumber(subscriberGrowth.current_subscribers || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Est. Monthly Growth</p>
@@ -4515,14 +4547,14 @@ function displayPerformanceAnalytics(data) {
         <!-- Upload Frequency Analyzer Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-calendar-check mr-2" style="color: var(--youtube-red);"></i>
                 Upload Frequency Analyzer
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Frequency Level</p>
-                    <p class="text-xl font-bold" style="color: var(--linkedin-blue);">${uploadFreq.frequency || 'N/A'}</p>
+                    <p class="text-xl font-bold" style="color: var(--youtube-red);">${uploadFreq.frequency || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Videos/Week</p>
@@ -4549,19 +4581,19 @@ function displayPerformanceAnalytics(data) {
         <!-- Views Per Subscriber Ratio Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-percentage mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-percentage mr-2" style="color: var(--youtube-red);"></i>
                 Views Per Subscriber Ratio
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Ratio</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${viewsPerSub.ratio?.toFixed(2) || 0}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${viewsPerSub.ratio?.toFixed(2) || 0}</p>
                     <p class="text-xs mt-2" style="color: var(--text-muted);">views per subscriber</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Status</p>
-                    <p class="text-xl font-bold" style="color: ${viewsPerSub.status === 'Excellent' ? '#3fb950' : viewsPerSub.status === 'Good' ? 'var(--linkedin-blue)' : viewsPerSub.status === 'Average' ? 'var(--warning-yellow)' : '#f85149'};">
+                    <p class="text-xl font-bold" style="color: ${viewsPerSub.status === 'Excellent' ? '#3fb950' : viewsPerSub.status === 'Good' ? 'var(--youtube-red)' : viewsPerSub.status === 'Average' ? 'var(--warning-yellow)' : '#f85149'};">
                         ${viewsPerSub.status || 'N/A'}
                     </p>
                 </div>
@@ -4578,12 +4610,12 @@ function displayPerformanceAnalytics(data) {
             <!-- Channel Activity Score -->
             <div class="linkedin-card p-6 fade-in">
                 <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
-                    <i class="fas fa-bolt mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-bolt mr-2" style="color: var(--youtube-red);"></i>
                     Channel Activity Score
                 </h2>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Score</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${activityScore.score || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${activityScore.score || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${activityScore.level || 'N/A'}</p>
                 </div>
             </div>
@@ -4591,12 +4623,12 @@ function displayPerformanceAnalytics(data) {
             <!-- Performance Consistency Index -->
             <div class="linkedin-card p-6 fade-in">
                 <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
-                    <i class="fas fa-chart-area mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-chart-area mr-2" style="color: var(--youtube-red);"></i>
                     Performance Consistency Index
                 </h2>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Score</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${consistency.score || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${consistency.score || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${consistency.level || 'N/A'}</p>
                     <p class="text-xs mt-2" style="color: var(--text-muted);">CV: ${consistency.coefficient_of_variation?.toFixed(2) || 'N/A'}</p>
                 </div>
@@ -4605,12 +4637,12 @@ function displayPerformanceAnalytics(data) {
             <!-- Momentum Score -->
             <div class="linkedin-card p-6 fade-in">
                 <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
-                    <i class="fas fa-rocket mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-rocket mr-2" style="color: var(--youtube-red);"></i>
                     Momentum Score
                 </h2>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Score</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${momentum.score || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${momentum.score || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${momentum.level || 'N/A'}</p>
                 </div>
             </div>
@@ -4618,12 +4650,12 @@ function displayPerformanceAnalytics(data) {
             <!-- Breakout Probability Score -->
             <div class="linkedin-card p-6 fade-in">
                 <h2 class="text-xl font-bold mb-4" style="color: var(--text-primary);">
-                    <i class="fas fa-star mr-2" style="color: var(--linkedin-blue);"></i>
+                    <i class="fas fa-star mr-2" style="color: var(--youtube-red);"></i>
                     Breakout Probability Score
                 </h2>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Probability</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${breakout.probability || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${breakout.probability || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${breakout.level || 'N/A'}</p>
                 </div>
             </div>
@@ -4632,7 +4664,7 @@ function displayPerformanceAnalytics(data) {
         <!-- Channel Maturity Stage Detector -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-seedling mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-seedling mr-2" style="color: var(--youtube-red);"></i>
                 Channel Maturity Stage Detector
             </h2>
             
@@ -4640,7 +4672,7 @@ function displayPerformanceAnalytics(data) {
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Stage</p>
-                        <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${maturity.stage || 'Unknown'}</p>
+                        <p class="text-3xl font-bold" style="color: var(--youtube-red);">${maturity.stage || 'Unknown'}</p>
                     </div>
                     <div class="text-right">
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Age</p>
@@ -4668,7 +4700,7 @@ function displayPerformanceAnalytics(data) {
         <!-- Breakout Probability Details -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Breakout Probability Factors
             </h2>
             
@@ -4792,21 +4824,21 @@ function displayVideoIntelligence(data) {
         <!-- Summary Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Video Intelligence Summary
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Videos</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${data.total_videos || 0}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${data.total_videos || 0}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Est. Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePerVideo.total_revenue || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenuePerVideo.total_revenue || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Avg Revenue/Video</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePerVideo.average_revenue_per_video || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenuePerVideo.average_revenue_per_video || 0)}</p>
                 </div>
             </div>
         </div>
@@ -4814,7 +4846,7 @@ function displayVideoIntelligence(data) {
         <!-- Revenue Per Video Estimation -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-dollar-sign mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-dollar-sign mr-2" style="color: var(--youtube-red);"></i>
                 1. Revenue Per Video Estimation
             </h2>
             <div class="overflow-x-auto">
@@ -4838,7 +4870,7 @@ function displayVideoIntelligence(data) {
                 <td class="py-3 px-4 text-sm">${index + 1}. ${escapeHtml(video.title)}</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views)}</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(video.monetized_views)}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(video.estimated_revenue)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(video.estimated_revenue)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${video.rpm?.toFixed(2) || '0.00'}</td>
                 <td class="py-3 px-4 text-sm text-center">
                     <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.is_short ? '#f85149' : 'var(--linkedin-blue)'}; color: white;">
@@ -4858,7 +4890,7 @@ function displayVideoIntelligence(data) {
         <!-- Video Performance Ranking -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-trophy mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-trophy mr-2" style="color: var(--youtube-red);"></i>
                 2. Video Performance Ranking
             </h2>
             <div class="overflow-x-auto">
@@ -4882,7 +4914,7 @@ function displayVideoIntelligence(data) {
                 <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views)}</td>
                 <td class="py-3 px-4 text-sm text-right">${video.engagement_rate?.toFixed(2) || 0}%</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.performance_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">${video.performance_score?.toFixed(1) || 0}</td>
             </tr>
         `;
     });
@@ -4896,12 +4928,12 @@ function displayVideoIntelligence(data) {
         <!-- Evergreen Revenue Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-infinity mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-infinity mr-2" style="color: var(--youtube-red);"></i>
                 3. Evergreen Revenue Score
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Evergreen Score</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${evergreenScores.average_score?.toFixed(1) || 0}/100</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${evergreenScores.average_score?.toFixed(1) || 0}/100</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -4923,7 +4955,7 @@ function displayVideoIntelligence(data) {
                 <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
                 <td class="py-3 px-4 text-sm text-right">${video.age_days || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">${video.recent_views_per_day?.toFixed(1) || 0}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.evergreen_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">${video.evergreen_score?.toFixed(1) || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.estimated_monthly_revenue || 0)}</td>
             </tr>
         `;
@@ -4938,18 +4970,18 @@ function displayVideoIntelligence(data) {
         <!-- Viral Spike Revenue Impact -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-fire mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-fire mr-2" style="color: var(--youtube-red);"></i>
                 4. Viral Spike Revenue Impact
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Viral Videos Count</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${viralSpike.viral_count || 0}</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">${viralSpike.viral_count || 0}</p>
                     </div>
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Spike Revenue</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(viralSpike.total_spike_revenue || 0)}</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(viralSpike.total_spike_revenue || 0)}</p>
                     </div>
                 </div>
             </div>
@@ -4974,7 +5006,7 @@ function displayVideoIntelligence(data) {
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views_per_day || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right font-semibold" style="color: #f85149;">$${formatNumber(video.spike_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.total_revenue || 0)}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.viral_score || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">${video.viral_score || 0}</td>
             </tr>
         `;
     });
@@ -4988,7 +5020,7 @@ function displayVideoIntelligence(data) {
         <!-- Video Age vs Revenue Curve -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-area mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-area mr-2" style="color: var(--youtube-red);"></i>
                 5. Video Age vs Revenue Curve
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -4999,7 +5031,7 @@ function displayVideoIntelligence(data) {
         html += `
             <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-xs mb-2" style="color: var(--text-secondary);">${bucket}</p>
-                <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(data.avg_revenue || 0)}</p>
+                <p class="text-lg font-bold" style="color: var(--youtube-red);">$${formatNumber(data.avg_revenue || 0)}</p>
                 <p class="text-xs mt-1" style="color: var(--text-muted);">${data.video_count || 0} videos</p>
             </div>
         `;
@@ -5020,12 +5052,12 @@ function displayVideoIntelligence(data) {
         <!-- Revenue Decay Analysis -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                 6. Revenue Decay Analysis
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Decay Rate</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${revenueDecay.average_decay_rate?.toFixed(1) || 0}%</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${revenueDecay.average_decay_rate?.toFixed(1) || 0}%</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -5064,12 +5096,12 @@ function displayVideoIntelligence(data) {
         <!-- Revenue Per Minute of Content -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-clock mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-clock mr-2" style="color: var(--youtube-red);"></i>
                 7. Revenue Per Minute of Content
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall Average</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${revenuePerMinute.overall_average?.toFixed(2) || 0}/min</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${revenuePerMinute.overall_average?.toFixed(2) || 0}/min</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
     `;
@@ -5079,7 +5111,7 @@ function displayVideoIntelligence(data) {
         html += `
             <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-xs mb-2" style="color: var(--text-secondary);">${category}</p>
-                <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${avg.toFixed(2)}/min</p>
+                <p class="text-lg font-bold" style="color: var(--youtube-red);">$${avg.toFixed(2)}/min</p>
             </div>
         `;
     }
@@ -5107,7 +5139,7 @@ function displayVideoIntelligence(data) {
                 <td class="py-3 px-4 text-sm text-right">${video.duration_minutes?.toFixed(1) || 0} min</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.revenue || 0)}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${video.revenue_per_minute?.toFixed(2) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${video.revenue_per_minute?.toFixed(2) || 0}</td>
             </tr>
         `;
     });
@@ -5121,12 +5153,12 @@ function displayVideoIntelligence(data) {
         <!-- Upload-to-Revenue Efficiency Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--youtube-red);"></i>
                 8. Upload-to-Revenue Efficiency Score
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Efficiency</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${efficiency.average_efficiency?.toFixed(1) || 0}/100</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${efficiency.average_efficiency?.toFixed(1) || 0}/100</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -5148,7 +5180,7 @@ function displayVideoIntelligence(data) {
                 <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
                 <td class="py-3 px-4 text-sm text-right">${video.age_days || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">$${video.revenue_per_day?.toFixed(2) || 0}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.efficiency_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">${video.efficiency_score?.toFixed(1) || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">
                     <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.efficiency_level === 'High' ? '#3fb950' : video.efficiency_level === 'Medium' ? 'var(--warning-yellow)' : '#f85149'}; color: white;">
                         ${video.efficiency_level || 'N/A'}
@@ -5167,12 +5199,12 @@ function displayVideoIntelligence(data) {
         <!-- Content Lifecycle Value Predictor -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-crystal-ball mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-crystal-ball mr-2" style="color: var(--youtube-red);"></i>
                 9. Content Lifecycle Value Predictor
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Predicted Lifecycle Value</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(lifecycle.total_predicted_value || 0)}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(lifecycle.total_predicted_value || 0)}</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -5195,7 +5227,7 @@ function displayVideoIntelligence(data) {
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.current_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.predicted_90d_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(video.predicted_1y_revenue || 0)}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(video.total_lifecycle_value || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(video.total_lifecycle_value || 0)}</td>
             </tr>
         `;
     });
@@ -5209,12 +5241,12 @@ function displayVideoIntelligence(data) {
         <!-- Performance Per Video Length Analysis -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-ruler mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-ruler mr-2" style="color: var(--youtube-red);"></i>
                 10. Performance Per Video Length Analysis
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Length</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${performanceByLength.best_performing_length || 'N/A'}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${performanceByLength.best_performing_length || 'N/A'}</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
     `;
@@ -5224,7 +5256,7 @@ function displayVideoIntelligence(data) {
         html += `
             <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-3 font-semibold" style="color: var(--text-secondary);">${category}</p>
-                <p class="text-lg font-bold mb-2" style="color: var(--linkedin-blue);">$${formatNumber(data.avg_revenue || 0)}</p>
+                <p class="text-lg font-bold mb-2" style="color: var(--youtube-red);">$${formatNumber(data.avg_revenue || 0)}</p>
                 <p class="text-xs mb-1" style="color: var(--text-muted);">Avg Views: ${formatNumber(data.avg_views || 0)}</p>
                 <p class="text-xs" style="color: var(--text-muted);">Videos: ${data.video_count || 0}</p>
             </div>
@@ -5335,18 +5367,18 @@ function displayNicheIntelligence(data) {
         <!-- Summary Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Niche Intelligence Summary
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Niche</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${nicheDetection.primary_niche?.charAt(0).toUpperCase() + nicheDetection.primary_niche?.slice(1) || 'Unknown'}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${nicheDetection.primary_niche?.charAt(0).toUpperCase() + nicheDetection.primary_niche?.slice(1) || 'Unknown'}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">Confidence: ${nicheDetection.confidence?.toFixed(1) || 0}%</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Content Consistency</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${consistency.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${consistency.score?.toFixed(1) || 0}/100</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${consistency.level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -5362,20 +5394,20 @@ function displayNicheIntelligence(data) {
         <!-- AI Niche Detection Engine -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-brain mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-brain mr-2" style="color: var(--youtube-red);"></i>
                 1. AI Niche Detection Engine
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Niche</p>
-                        <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">
+                        <p class="text-3xl font-bold" style="color: var(--youtube-red);">
                             ${nicheDetection.primary_niche?.charAt(0).toUpperCase() + nicheDetection.primary_niche?.slice(1) || 'Unknown'}
                         </p>
                     </div>
                     <div class="text-right">
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Confidence</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${nicheDetection.confidence?.toFixed(1) || 0}%</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">${nicheDetection.confidence?.toFixed(1) || 0}%</p>
                     </div>
                 </div>
             </div>
@@ -5387,7 +5419,7 @@ function displayNicheIntelligence(data) {
         html += `
             <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">${niche.charAt(0).toUpperCase() + niche.slice(1)}</p>
-                <p class="text-xl font-bold" style="color: var(--linkedin-blue);">${score.toFixed(1)}%</p>
+                <p class="text-xl font-bold" style="color: var(--youtube-red);">${score.toFixed(1)}%</p>
                 <p class="text-xs mt-1" style="color: var(--text-muted);">${nicheDetection.niche_video_counts?.[niche] || 0} videos</p>
             </div>
         `;
@@ -5400,12 +5432,12 @@ function displayNicheIntelligence(data) {
         <!-- Topic-to-Revenue Mapping -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-map-marked-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-map-marked-alt mr-2" style="color: var(--youtube-red);"></i>
                 2. Topic-to-Revenue Mapping
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Topic</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${topicRevenue.best_performing_topic || 'N/A'}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${topicRevenue.best_performing_topic || 'N/A'}</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -5427,7 +5459,7 @@ function displayNicheIntelligence(data) {
             <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
                 <td class="py-3 px-4 text-sm font-semibold">${topic}</td>
                 <td class="py-3 px-4 text-sm text-right">${data.video_count || 0}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(data.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(data.total_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(data.avg_revenue_per_video || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(data.avg_views_per_video || 0)}</td>
             </tr>
@@ -5443,7 +5475,7 @@ function displayNicheIntelligence(data) {
         <!-- Keyword Revenue Predictor -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-key mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-key mr-2" style="color: var(--youtube-red);"></i>
                 3. Keyword Revenue Predictor
             </h2>
             <div class="overflow-x-auto">
@@ -5466,7 +5498,7 @@ function displayNicheIntelligence(data) {
                 <td class="py-3 px-4 text-sm font-semibold">${escapeHtml(keyword.keyword)}</td>
                 <td class="py-3 px-4 text-sm text-right">${keyword.video_count || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(keyword.avg_revenue || 0)}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(keyword.predicted_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(keyword.predicted_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">
                     <span class="px-2 py-1 rounded text-xs" style="background-color: ${keyword.revenue_potential === 'High' ? '#3fb950' : keyword.revenue_potential === 'Medium' ? 'var(--warning-yellow)' : '#f85149'}; color: white;">
                         ${keyword.revenue_potential || 'N/A'}
@@ -5485,13 +5517,13 @@ function displayNicheIntelligence(data) {
         <!-- Content Cluster Revenue Analysis -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-project-diagram mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-project-diagram mr-2" style="color: var(--youtube-red);"></i>
                 4. Content Cluster Revenue Analysis
             </h2>
             ${clusterRevenue.best_cluster ? `
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Cluster</p>
-                <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${clusterRevenue.best_cluster.cluster_name || 'N/A'}</p>
+                <p class="text-lg font-bold" style="color: var(--youtube-red);">${clusterRevenue.best_cluster.cluster_name || 'N/A'}</p>
                 <p class="text-xs mt-1" style="color: var(--text-muted);">$${formatNumber(clusterRevenue.best_cluster.total_revenue || 0)} total revenue</p>
             </div>
             ` : ''}
@@ -5514,7 +5546,7 @@ function displayNicheIntelligence(data) {
             <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
                 <td class="py-3 px-4 text-sm">${escapeHtml(cluster.cluster_name)}</td>
                 <td class="py-3 px-4 text-sm text-right">${cluster.video_count || 0}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(cluster.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(cluster.total_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(cluster.avg_revenue_per_video || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(cluster.avg_views_per_video || 0)}</td>
             </tr>
@@ -5530,13 +5562,13 @@ function displayNicheIntelligence(data) {
         <!-- Title Pattern Performance Analyzer -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-heading mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-heading mr-2" style="color: var(--youtube-red);"></i>
                 5. Title Pattern Performance Analyzer
             </h2>
             ${titlePatterns.best_pattern ? `
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Best Performing Pattern</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${titlePatterns.best_pattern.pattern || 'N/A'}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${titlePatterns.best_pattern.pattern || 'N/A'}</p>
                 <p class="text-xs mt-1" style="color: var(--text-muted);">Performance Score: ${titlePatterns.best_pattern.performance_score?.toFixed(1) || 0}</p>
             </div>
             ` : ''}
@@ -5561,7 +5593,7 @@ function displayNicheIntelligence(data) {
                 <td class="py-3 px-4 text-sm text-right">${pattern.video_count || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(pattern.total_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(pattern.avg_revenue_per_video || 0)}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${pattern.performance_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">${pattern.performance_score?.toFixed(1) || 0}</td>
             </tr>
         `;
     });
@@ -5575,18 +5607,18 @@ function displayNicheIntelligence(data) {
         <!-- Thumbnail Impact Proxy Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-image mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-image mr-2" style="color: var(--youtube-red);"></i>
                 6. Thumbnail Impact Proxy Score
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Score</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${thumbnailImpact.average_score?.toFixed(1) || 0}/100</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">${thumbnailImpact.average_score?.toFixed(1) || 0}/100</p>
                     </div>
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">High Performing</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${thumbnailImpact.high_performing_count || 0}</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">${thumbnailImpact.high_performing_count || 0}</p>
                     </div>
                 </div>
             </div>
@@ -5610,7 +5642,7 @@ function displayNicheIntelligence(data) {
                 <td class="py-3 px-4 text-sm">${escapeHtml(video.title)}</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(video.views || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">${video.engagement_rate?.toFixed(2) || 0}%</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">${video.thumbnail_score?.toFixed(1) || 0}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">${video.thumbnail_score?.toFixed(1) || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">
                     <span class="px-2 py-1 rounded text-xs" style="background-color: ${video.score_level === 'High' ? '#3fb950' : video.score_level === 'Medium' ? 'var(--warning-yellow)' : '#f85149'}; color: white;">
                         ${video.score_level || 'N/A'}
@@ -5629,22 +5661,22 @@ function displayNicheIntelligence(data) {
         <!-- Content Consistency Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-link mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-link mr-2" style="color: var(--youtube-red);"></i>
                 7. Content Consistency Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Overall Score</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${consistency.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">${consistency.score?.toFixed(1) || 0}/100</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${consistency.level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Title Consistency</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${consistency.title_consistency?.toFixed(1) || 0}%</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${consistency.title_consistency?.toFixed(1) || 0}%</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Niche Consistency</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${consistency.niche_consistency?.toFixed(1) || 0}%</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${consistency.niche_consistency?.toFixed(1) || 0}%</p>
                 </div>
             </div>
             ${(consistency.common_words || []).length > 0 ? `
@@ -5652,7 +5684,7 @@ function displayNicheIntelligence(data) {
                 <p class="text-sm mb-2 font-semibold" style="color: var(--text-secondary);">Common Words:</p>
                 <div class="flex flex-wrap gap-2">
                     ${consistency.common_words.map(word => `
-                        <span class="px-3 py-1 rounded-full text-xs" style="background-color: var(--linkedin-blue); color: white;">
+                        <span class="px-3 py-1 rounded-full text-xs" style="background-color: var(--youtube-red); color: white;">
                             ${escapeHtml(word)}
                         </span>
                     `).join('')}
@@ -5664,22 +5696,22 @@ function displayNicheIntelligence(data) {
         <!-- Trend Adoption Speed Index -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--youtube-red);"></i>
                 8. Trend Adoption Speed Index
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Adoption Index</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${trendAdoption.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">${trendAdoption.index?.toFixed(1) || 0}/100</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${trendAdoption.level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">New Topics</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${trendAdoption.new_topics_count || 0}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${trendAdoption.new_topics_count || 0}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Adoption Rate</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${trendAdoption.adoption_rate?.toFixed(1) || 0}%</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${trendAdoption.adoption_rate?.toFixed(1) || 0}%</p>
                 </div>
             </div>
         </div>
@@ -5687,7 +5719,7 @@ function displayNicheIntelligence(data) {
         <!-- Content Saturation Risk Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--youtube-red);"></i>
                 9. Content Saturation Risk Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -5714,18 +5746,18 @@ function displayNicheIntelligence(data) {
         <!-- Replicable Content Formula Detector -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-magic mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-magic mr-2" style="color: var(--youtube-red);"></i>
                 10. Replicable Content Formula Detector
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Replicability Score</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${replicableFormula.replicability_score?.toFixed(1) || 0}/100</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">${replicableFormula.replicability_score?.toFixed(1) || 0}/100</p>
                     </div>
                     <div class="text-right">
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Formulas Detected</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${replicableFormula.formulas?.length || 0}</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">${replicableFormula.formulas?.length || 0}</p>
                     </div>
                 </div>
             </div>
@@ -5744,7 +5776,7 @@ function displayNicheIntelligence(data) {
                         </div>
                         <div class="text-right">
                             <p class="text-xs mb-1" style="color: var(--text-muted);">Confidence</p>
-                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${formula.confidence?.toFixed(0) || 0}%</p>
+                            <p class="text-lg font-bold" style="color: var(--youtube-red);">${formula.confidence?.toFixed(0) || 0}%</p>
                         </div>
                     </div>
                     <p class="text-xs mt-2" style="color: var(--text-muted);">Applied in ${formula.applied_in || 0} top-performing videos</p>
@@ -5864,21 +5896,21 @@ function displayMonetizationModeling(data) {
         <!-- Summary Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Monetization Modeling Summary
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Subscriber LTV</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(ltv.estimated_ltv || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(ltv.estimated_ltv || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Efficiency Index</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${efficiency.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${efficiency.index?.toFixed(1) || 0}/100</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Scaling Potential</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${scaling.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${scaling.score?.toFixed(1) || 0}/100</p>
                 </div>
             </div>
         </div>
@@ -5886,13 +5918,13 @@ function displayMonetizationModeling(data) {
         <!-- Subscriber Lifetime Value -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-user-tie mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-user-tie mr-2" style="color: var(--youtube-red);"></i>
                 1. Subscriber Lifetime Value (Estimated)
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Estimated LTV</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(ltv.estimated_ltv || 0)}</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">$${formatNumber(ltv.estimated_ltv || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${ltv.currency || 'USD'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -5916,13 +5948,13 @@ function displayMonetizationModeling(data) {
         <!-- Revenue Per 1,000 Subscribers -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-users mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-users mr-2" style="color: var(--youtube-red);"></i>
                 2. Revenue Per 1,000 Subscribers
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Revenue Per 1K</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePer1k.revenue_per_1k || 0)}</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenuePer1k.revenue_per_1k || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Monthly Per 1K</p>
@@ -5945,13 +5977,13 @@ function displayMonetizationModeling(data) {
         <!-- Monetization Efficiency Index -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--youtube-red);"></i>
                 3. Monetization Efficiency Index
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Efficiency Index</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${efficiency.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${efficiency.index?.toFixed(1) || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${efficiency.level || 'N/A'}</p>
                 </div>
                 <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -5977,13 +6009,13 @@ function displayMonetizationModeling(data) {
         <!-- Revenue Per Upload Metric -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-upload mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-upload mr-2" style="color: var(--youtube-red);"></i>
                 4. Revenue Per Upload Metric
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Average Revenue/Upload</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenuePerUpload.revenue_per_upload || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenuePerUpload.revenue_per_upload || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Recent Revenue/Upload</p>
@@ -6001,7 +6033,7 @@ function displayMonetizationModeling(data) {
         <!-- Revenue Compounding Rate -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                 5. Revenue Compounding Rate
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
@@ -6014,17 +6046,17 @@ function displayMonetizationModeling(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(compounding.current_revenue || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(compounding.current_revenue || 0)}</p>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Projected 6 Months</p>
-                    <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(compounding.projected_6m || 0)}</p>
+                    <p class="text-xl font-bold" style="color: var(--youtube-red);">$${formatNumber(compounding.projected_6m || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Projected 12 Months</p>
-                    <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(compounding.projected_12m || 0)}</p>
+                    <p class="text-xl font-bold" style="color: var(--youtube-red);">$${formatNumber(compounding.projected_12m || 0)}</p>
                 </div>
             </div>
         </div>
@@ -6032,13 +6064,13 @@ function displayMonetizationModeling(data) {
         <!-- Channel Scaling Potential Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-rocket mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-rocket mr-2" style="color: var(--youtube-red);"></i>
                 6. Channel Scaling Potential Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Scaling Potential</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${scaling.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${scaling.score?.toFixed(1) || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${scaling.level || 'N/A'}</p>
                 </div>
                 <div class="p-6 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -6064,14 +6096,14 @@ function displayMonetizationModeling(data) {
         <!-- Upload Impact on Revenue Curve -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-area mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-area mr-2" style="color: var(--youtube-red);"></i>
                 7. Upload Impact on Revenue Curve
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Correlation Coefficient</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${uploadImpact.correlation_coefficient?.toFixed(3) || 0}</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">${uploadImpact.correlation_coefficient?.toFixed(3) || 0}</p>
                     </div>
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Avg Revenue/Upload</p>
@@ -6097,7 +6129,7 @@ function displayMonetizationModeling(data) {
             <tr style="border-bottom: 1px solid var(--dark-border);" onmouseover="this.style.backgroundColor='var(--dark-surface)'" onmouseout="this.style.backgroundColor='transparent'">
                 <td class="py-3 px-4 text-sm font-semibold">Period ${period.period || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">${period.video_count || 0}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(period.total_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(period.total_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${formatNumber(period.revenue_per_upload || 0)}</td>
             </tr>
         `;
@@ -6120,7 +6152,7 @@ function displayMonetizationModeling(data) {
         <!-- Performance Acceleration Indicator -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-tachometer-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-tachometer-alt mr-2" style="color: var(--youtube-red);"></i>
                 8. Performance Acceleration Indicator
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -6133,7 +6165,7 @@ function displayMonetizationModeling(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Acceleration Rate</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">
                         ${(acceleration.acceleration_rate || 0) > 0 ? '+' : ''}${acceleration.acceleration_rate?.toFixed(2) || 0}%
                     </p>
                     <div class="mt-3 space-y-1">
@@ -6147,13 +6179,13 @@ function displayMonetizationModeling(data) {
         <!-- Growth vs Revenue Correlation Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-project-diagram mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-project-diagram mr-2" style="color: var(--youtube-red);"></i>
                 9. Growth vs Revenue Correlation Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Correlation Score</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">${correlation.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">${correlation.score?.toFixed(1) || 0}/100</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${correlation.correlation || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -6171,18 +6203,18 @@ function displayMonetizationModeling(data) {
         <!-- Long-Term Revenue Projection -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-crystal-ball mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-crystal-ball mr-2" style="color: var(--youtube-red);"></i>
                 10. Long-Term Revenue Projection (3-12 Months)
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Monthly Revenue</p>
-                        <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.current_monthly_revenue || 0)}</p>
+                        <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(projection.current_monthly_revenue || 0)}</p>
                     </div>
                     <div class="text-right">
                         <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Rate</p>
-                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">
+                        <p class="text-xl font-bold" style="color: var(--youtube-red);">
                             ${(projection.growth_rate_percentage || 0) > 0 ? '+' : ''}${projection.growth_rate_percentage?.toFixed(2) || 0}%
                         </p>
                     </div>
@@ -6212,15 +6244,15 @@ function displayMonetizationModeling(data) {
                     <div class="space-y-2">
                         <div>
                             <p class="text-xs mb-1" style="color: var(--text-muted);">3 Months</p>
-                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.projections?.['3_months_moderate'] || 0)}</p>
+                            <p class="text-lg font-bold" style="color: var(--youtube-red);">$${formatNumber(projection.projections?.['3_months_moderate'] || 0)}</p>
                         </div>
                         <div>
                             <p class="text-xs mb-1" style="color: var(--text-muted);">6 Months</p>
-                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.projections?.['6_months_moderate'] || 0)}</p>
+                            <p class="text-lg font-bold" style="color: var(--youtube-red);">$${formatNumber(projection.projections?.['6_months_moderate'] || 0)}</p>
                         </div>
                         <div>
                             <p class="text-xs mb-1" style="color: var(--text-muted);">12 Months</p>
-                            <p class="text-lg font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.projections?.['12_months_moderate'] || 0)}</p>
+                            <p class="text-lg font-bold" style="color: var(--youtube-red);">$${formatNumber(projection.projections?.['12_months_moderate'] || 0)}</p>
                         </div>
                     </div>
                 </div>
@@ -6248,15 +6280,15 @@ function displayMonetizationModeling(data) {
                 <div class="grid grid-cols-3 gap-4">
                     <div>
                         <p class="text-xs mb-1" style="color: var(--text-muted);">3 Months Total</p>
-                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.total_projected?.['3_months'] || 0)}</p>
+                        <p class="text-xl font-bold" style="color: var(--youtube-red);">$${formatNumber(projection.total_projected?.['3_months'] || 0)}</p>
                     </div>
                     <div>
                         <p class="text-xs mb-1" style="color: var(--text-muted);">6 Months Total</p>
-                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.total_projected?.['6_months'] || 0)}</p>
+                        <p class="text-xl font-bold" style="color: var(--youtube-red);">$${formatNumber(projection.total_projected?.['6_months'] || 0)}</p>
                     </div>
                     <div>
                         <p class="text-xs mb-1" style="color: var(--text-muted);">12 Months Total</p>
-                        <p class="text-xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(projection.total_projected?.['12_months'] || 0)}</p>
+                        <p class="text-xl font-bold" style="color: var(--youtube-red);">$${formatNumber(projection.total_projected?.['12_months'] || 0)}</p>
                     </div>
                 </div>
             </div>
@@ -6362,21 +6394,21 @@ function displayGeographicIntelligence(data) {
         <!-- Summary Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Geographic Intelligence Summary
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Geo-Weighted RPM</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${geoRPM.weighted_rpm?.toFixed(2) || 0}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${geoRPM.weighted_rpm?.toFixed(2) || 0}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Market</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${primaryMarket.primary_market || 'N/A'}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${primaryMarket.primary_market || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">International Growth</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${international.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${international.index?.toFixed(1) || 0}/100</p>
                 </div>
             </div>
         </div>
@@ -6384,13 +6416,13 @@ function displayGeographicIntelligence(data) {
         <!-- Geo-Weighted RPM Engine -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-map-marked-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-map-marked-alt mr-2" style="color: var(--youtube-red);"></i>
                 1. Geo-Weighted RPM Engine
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Geo-Weighted RPM</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${geoRPM.weighted_rpm?.toFixed(2) || 0}</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">$${geoRPM.weighted_rpm?.toFixed(2) || 0}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">vs Standard: $${geoRPM.standard_rpm?.toFixed(2) || 0}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -6424,13 +6456,13 @@ function displayGeographicIntelligence(data) {
         <!-- Primary Market Revenue Estimator -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-flag mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-flag mr-2" style="color: var(--youtube-red);"></i>
                 2. Primary Market Revenue Estimator
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Market</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${primaryMarket.primary_market || 'N/A'}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${primaryMarket.primary_market || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Market Share</p>
@@ -6442,7 +6474,7 @@ function displayGeographicIntelligence(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Estimated Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(primaryMarket.estimated_revenue || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(primaryMarket.estimated_revenue || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${primaryMarket.revenue_percentage?.toFixed(1) || 0}% of total</p>
                 </div>
             </div>
@@ -6451,12 +6483,12 @@ function displayGeographicIntelligence(data) {
         <!-- High-Value Market Detection -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-star mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-star mr-2" style="color: var(--youtube-red);"></i>
                 3. High-Value Market Detection
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Total High-Value Revenue</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(highValueMarkets.total_high_value_revenue || 0)}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(highValueMarkets.total_high_value_revenue || 0)}</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -6478,7 +6510,7 @@ function displayGeographicIntelligence(data) {
                 <td class="py-3 px-4 text-sm font-semibold">${market.country}</td>
                 <td class="py-3 px-4 text-sm text-right">${market.rpm_multiplier?.toFixed(3) || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">$${market.estimated_rpm?.toFixed(2) || 0}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(market.estimated_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(market.estimated_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-center">
                     <span class="px-2 py-1 rounded text-xs" style="background-color: ${market.value_tier === 'Tier 1' ? '#3fb950' : market.value_tier === 'Tier 2' ? 'var(--linkedin-blue)' : 'var(--warning-yellow)'}; color: white;">
                         ${market.value_tier || 'N/A'}
@@ -6497,7 +6529,7 @@ function displayGeographicIntelligence(data) {
         <!-- Geo-Based Revenue Sensitivity Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--youtube-red);"></i>
                 4. Geo-Based Revenue Sensitivity Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -6531,12 +6563,12 @@ function displayGeographicIntelligence(data) {
         <!-- Language-Based Audience Inference -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-language mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-language mr-2" style="color: var(--youtube-red);"></i>
                 5. Language-Based Audience Inference
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Primary Language</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${language.primary_language || 'Unknown'}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${language.primary_language || 'Unknown'}</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -6559,7 +6591,7 @@ function displayGeographicIntelligence(data) {
                 <td class="py-3 px-4 text-sm text-right">${lang.estimated_share?.toFixed(1) || 0}%</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(lang.estimated_views || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">$${lang.estimated_rpm?.toFixed(2) || 0}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(lang.estimated_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(lang.estimated_revenue || 0)}</td>
             </tr>
         `;
     });
@@ -6573,13 +6605,13 @@ function displayGeographicIntelligence(data) {
         <!-- Market Expansion Opportunity Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-expand-arrows-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-expand-arrows-alt mr-2" style="color: var(--youtube-red);"></i>
                 6. Market Expansion Opportunity Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Opportunity Score</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${expansion.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${expansion.score?.toFixed(1) || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${expansion.level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -6613,12 +6645,12 @@ function displayGeographicIntelligence(data) {
         <!-- Regional Revenue Benchmark -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-globe-americas mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-globe-americas mr-2" style="color: var(--youtube-red);"></i>
                 7. Regional Revenue Benchmark
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <p class="text-sm mb-2" style="color: var(--text-secondary);">Top Region</p>
-                <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${regional.top_region || 'N/A'}</p>
+                <p class="text-2xl font-bold" style="color: var(--youtube-red);">${regional.top_region || 'N/A'}</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full" style="color: var(--text-primary);">
@@ -6642,7 +6674,7 @@ function displayGeographicIntelligence(data) {
                 <td class="py-3 px-4 text-sm text-right">${region.countries_count || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">$${region.estimated_rpm?.toFixed(2) || 0}</td>
                 <td class="py-3 px-4 text-sm text-right">${formatNumber(region.estimated_views || 0)}</td>
-                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(region.estimated_revenue || 0)}</td>
+                <td class="py-3 px-4 text-sm text-right font-semibold" style="color: var(--youtube-red);">$${formatNumber(region.estimated_revenue || 0)}</td>
                 <td class="py-3 px-4 text-sm text-right">${region.revenue_percentage?.toFixed(1) || 0}%</td>
             </tr>
         `;
@@ -6657,14 +6689,14 @@ function displayGeographicIntelligence(data) {
         <!-- Country Revenue Multiplier Database -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-database mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-database mr-2" style="color: var(--youtube-red);"></i>
                 8. Country Revenue Multiplier Database
             </h2>
             <div class="mb-4 p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div>
                         <p class="text-xs mb-1" style="color: var(--text-muted);">Total Countries</p>
-                        <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${multipliers.total_countries || 0}</p>
+                        <p class="text-lg font-bold" style="color: var(--youtube-red);">${multipliers.total_countries || 0}</p>
                     </div>
                     <div>
                         <p class="text-xs mb-1" style="color: var(--text-muted);">Tier 1</p>
@@ -6672,7 +6704,7 @@ function displayGeographicIntelligence(data) {
                     </div>
                     <div>
                         <p class="text-xs mb-1" style="color: var(--text-muted);">Tier 2</p>
-                        <p class="text-lg font-bold" style="color: var(--linkedin-blue);">${multipliers.tier_distribution?.tier_2 || 0}</p>
+                        <p class="text-lg font-bold" style="color: var(--youtube-red);">${multipliers.tier_distribution?.tier_2 || 0}</p>
                     </div>
                     <div>
                         <p class="text-xs mb-1" style="color: var(--text-muted);">Tier 3</p>
@@ -6717,13 +6749,13 @@ function displayGeographicIntelligence(data) {
         <!-- International Growth Potential Index -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-rocket mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-rocket mr-2" style="color: var(--youtube-red);"></i>
                 9. International Growth Potential Index
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Growth Index</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${international.index?.toFixed(1) || 0}/100</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${international.index?.toFixed(1) || 0}/100</p>
                     <p class="text-lg font-semibold" style="color: var(--text-primary);">${international.level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -6761,7 +6793,7 @@ function displayGeographicIntelligence(data) {
         <!-- Market Dependency Risk Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-shield-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-shield-alt mr-2" style="color: var(--youtube-red);"></i>
                 10. Market Dependency Risk Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -6900,7 +6932,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Summary Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Risk & Stability Analysis Summary
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -6912,11 +6944,11 @@ function displayRiskStabilityAnalysis(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Stability</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${stability.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${stability.score?.toFixed(1) || 0}/100</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Revenue Diversification</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${revenueDiversification.score?.toFixed(1) || 0}/100</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${revenueDiversification.score?.toFixed(1) || 0}/100</p>
                 </div>
             </div>
         </div>
@@ -6924,7 +6956,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Revenue Dependency Risk Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--youtube-red);"></i>
                 1. Revenue Dependency Risk Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -6944,7 +6976,7 @@ function displayRiskStabilityAnalysis(data) {
                         </div>
                         <div class="flex justify-between">
                             <span style="color: var(--text-muted);">Total Revenue:</span>
-                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(revenueDependency.total_revenue || 0)}</span>
+                            <span class="font-semibold" style="color: var(--youtube-red);">$${formatNumber(revenueDependency.total_revenue || 0)}</span>
                         </div>
                         <div class="flex justify-between">
                             <span style="color: var(--text-muted);">Top Videos:</span>
@@ -6966,7 +6998,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Viral Dependency Index -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-fire mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-fire mr-2" style="color: var(--youtube-red);"></i>
                 2. Viral Dependency Index
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7000,7 +7032,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Shorts Dependency Risk Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-video mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-video mr-2" style="color: var(--youtube-red);"></i>
                 3. Shorts Dependency Risk Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7028,11 +7060,11 @@ function displayRiskStabilityAnalysis(data) {
                         </div>
                         <div class="flex justify-between">
                             <span style="color: var(--text-muted);">Shorts Revenue:</span>
-                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(shortsDependency.shorts_revenue || 0)}</span>
+                            <span class="font-semibold" style="color: var(--youtube-red);">$${formatNumber(shortsDependency.shorts_revenue || 0)}</span>
                         </div>
                         <div class="flex justify-between">
                             <span style="color: var(--text-muted);">Long-Form Revenue:</span>
-                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(shortsDependency.long_form_revenue || 0)}</span>
+                            <span class="font-semibold" style="color: var(--youtube-red);">$${formatNumber(shortsDependency.long_form_revenue || 0)}</span>
                         </div>
                     </div>
                 </div>
@@ -7050,7 +7082,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Upload Inconsistency Risk -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-calendar-times mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-calendar-times mr-2" style="color: var(--youtube-red);"></i>
                 4. Upload Inconsistency Risk
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7096,7 +7128,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Revenue Drop Early Warning System -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-bell mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-bell mr-2" style="color: var(--youtube-red);"></i>
                 5. Revenue Drop Early Warning System
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7118,7 +7150,7 @@ function displayRiskStabilityAnalysis(data) {
                         </div>
                         <div class="flex justify-between">
                             <span style="color: var(--text-muted);">Recent Revenue:</span>
-                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(revenueDrop.recent_revenue || 0)}</span>
+                            <span class="font-semibold" style="color: var(--youtube-red);">$${formatNumber(revenueDrop.recent_revenue || 0)}</span>
                         </div>
                         <div class="flex justify-between">
                             <span style="color: var(--text-muted);">Older Revenue:</span>
@@ -7148,7 +7180,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Channel Stability Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-shield-alt mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-shield-alt mr-2" style="color: var(--youtube-red);"></i>
                 6. Channel Stability Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7186,7 +7218,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Content Concentration Risk -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-layer-group mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-layer-group mr-2" style="color: var(--youtube-red);"></i>
                 7. Content Concentration Risk
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7204,7 +7236,7 @@ function displayRiskStabilityAnalysis(data) {
                             <p class="text-xs mb-1" style="color: var(--text-muted);">Top Words:</p>
                             <div class="flex flex-wrap gap-2">
                                 ${(contentConcentration.top_words || []).slice(0, 5).map(word => `
-                                    <span class="px-2 py-1 rounded text-xs" style="background-color: var(--linkedin-blue); color: white;">
+                                    <span class="px-2 py-1 rounded text-xs" style="background-color: var(--youtube-red); color: white;">
                                         ${escapeHtml(word)}
                                     </span>
                                 `).join('')}
@@ -7230,7 +7262,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Engagement Decline Alert -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                 8. Engagement Decline Alert
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7276,7 +7308,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Monetization Fragility Index -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-exclamation-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-exclamation-circle mr-2" style="color: var(--youtube-red);"></i>
                 9. Monetization Fragility Index
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7322,7 +7354,7 @@ function displayRiskStabilityAnalysis(data) {
         <!-- Revenue Diversification Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-pie mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-pie mr-2" style="color: var(--youtube-red);"></i>
                 10. Revenue Diversification Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7346,7 +7378,7 @@ function displayRiskStabilityAnalysis(data) {
                         </div>
                         <div class="flex justify-between">
                             <span style="color: var(--text-muted);">Total Revenue:</span>
-                            <span class="font-semibold" style="color: var(--linkedin-blue);">$${formatNumber(revenueDiversification.total_revenue || 0)}</span>
+                            <span class="font-semibold" style="color: var(--youtube-red);">$${formatNumber(revenueDiversification.total_revenue || 0)}</span>
                         </div>
                     </div>
                 </div>
@@ -7453,18 +7485,18 @@ function displayCompetitiveIntelligence(data) {
         <!-- Summary Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Competitive Intelligence Summary
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Market Position</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${marketPosition.position || 'Unknown'}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${marketPosition.position || 'Unknown'}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">Score: ${marketPosition.score?.toFixed(1) || 0}/100</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Niche Dominance</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${nicheDominance.level || 'N/A'}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${nicheDominance.level || 'N/A'}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${data.summary?.inferred_niche || 'Unknown'} niche</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -7479,13 +7511,13 @@ function displayCompetitiveIntelligence(data) {
         <!-- Revenue Benchmark vs Competitors -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-bar mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-bar mr-2" style="color: var(--youtube-red);"></i>
                 1. Revenue Benchmark vs Competitors
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Monthly Revenue</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenueBenchmark.channel_monthly_revenue || 0)}</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenueBenchmark.channel_monthly_revenue || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">vs Benchmark: $${formatNumber(revenueBenchmark.benchmark_monthly_revenue || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -7501,13 +7533,13 @@ function displayCompetitiveIntelligence(data) {
         <!-- Competitive Revenue Gap Analysis -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-gap mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-gap mr-2" style="color: var(--youtube-red);"></i>
                 2. Competitive Revenue Gap Analysis
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Current Revenue</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(revenueGap.current_revenue || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(revenueGap.current_revenue || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Potential Revenue</p>
@@ -7526,7 +7558,7 @@ function displayCompetitiveIntelligence(data) {
         <!-- Market Position Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-trophy mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-trophy mr-2" style="color: var(--youtube-red);"></i>
                 3. Market Position Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7564,7 +7596,7 @@ function displayCompetitiveIntelligence(data) {
         <!-- Niche Dominance Indicator -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-crown mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-crown mr-2" style="color: var(--youtube-red);"></i>
                 4. Niche Dominance Indicator
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7599,7 +7631,7 @@ function displayCompetitiveIntelligence(data) {
         <!-- Strategic Advantage Index -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chess-knight mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chess-knight mr-2" style="color: var(--youtube-red);"></i>
                 5. Strategic Advantage Index
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7637,7 +7669,7 @@ function displayCompetitiveIntelligence(data) {
         <!-- Competitive Growth Comparison -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                 6. Competitive Growth Comparison
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7675,13 +7707,13 @@ function displayCompetitiveIntelligence(data) {
         <!-- Engagement Benchmark Comparison -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-heart mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-heart mr-2" style="color: var(--youtube-red);"></i>
                 7. Engagement Benchmark Comparison
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Channel Engagement</p>
-                    <p class="text-3xl font-bold mb-2" style="color: var(--linkedin-blue);">${engagementBenchmark.channel_engagement_rate?.toFixed(2) || 0}%</p>
+                    <p class="text-3xl font-bold mb-2" style="color: var(--youtube-red);">${engagementBenchmark.channel_engagement_rate?.toFixed(2) || 0}%</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">vs Benchmark: ${engagementBenchmark.benchmark_engagement_rate?.toFixed(2) || 0}%</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -7697,7 +7729,7 @@ function displayCompetitiveIntelligence(data) {
         <!-- Upload Strategy Comparison -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-calendar-check mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-calendar-check mr-2" style="color: var(--youtube-red);"></i>
                 8. Upload Strategy Comparison
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7735,7 +7767,7 @@ function displayCompetitiveIntelligence(data) {
         <!-- Topic Overlap Analysis -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-project-diagram mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-project-diagram mr-2" style="color: var(--youtube-red);"></i>
                 9. Topic Overlap Analysis
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7779,7 +7811,7 @@ function displayCompetitiveIntelligence(data) {
         <!-- Competitive Threat Level Score -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-exclamation-triangle mr-2" style="color: var(--youtube-red);"></i>
                 10. Competitive Threat Level Score
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -7922,7 +7954,7 @@ function displayAdvancedModeling(data) {
         <!-- Summary Section -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-info-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-info-circle mr-2" style="color: var(--youtube-red);"></i>
                 Advanced Modeling & Transparency Summary
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -7935,12 +7967,12 @@ function displayAdvancedModeling(data) {
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Predictive Accuracy</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">${typeof accuracy.accuracy === 'number' ? accuracy.accuracy.toFixed(1) : 'N/A'}%</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">${typeof accuracy.accuracy === 'number' ? accuracy.accuracy.toFixed(1) : 'N/A'}%</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">${accuracy.accuracy_level || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Enterprise Value</p>
-                    <p class="text-2xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(enterpriseValue.enterprise_value || 0)}</p>
+                    <p class="text-2xl font-bold" style="color: var(--youtube-red);">$${formatNumber(enterpriseValue.enterprise_value || 0)}</p>
                 </div>
             </div>
         </div>
@@ -7948,13 +7980,13 @@ function displayAdvancedModeling(data) {
         <!-- Multi-Factor Revenue Modeling Engine -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-line mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-line mr-2" style="color: var(--youtube-red);"></i>
                 1. Multi-Factor Revenue Modeling Engine
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Total Revenue (Adjusted)</p>
-                    <p class="text-3xl font-bold" style="color: var(--linkedin-blue);">$${formatNumber(multiFactor.total_revenue || 0)}</p>
+                    <p class="text-3xl font-bold" style="color: var(--youtube-red);">$${formatNumber(multiFactor.total_revenue || 0)}</p>
                     <p class="text-xs mt-1" style="color: var(--text-muted);">Base: $${formatNumber(multiFactor.base_revenue || 0)}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -7983,7 +8015,7 @@ function displayAdvancedModeling(data) {
         <!-- RPM Assumption Customizer -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-sliders-h mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-sliders-h mr-2" style="color: var(--youtube-red);"></i>
                 2. RPM Assumption Customizer
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -8031,13 +8063,13 @@ function displayAdvancedModeling(data) {
         <!-- Monetization Rate Estimator -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-percentage mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-percentage mr-2" style="color: var(--youtube-red);"></i>
                 3. Monetization Rate Estimator
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Estimated Rate</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">${monetizationRate.estimated_rate?.toFixed(1) || 0}%</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">${monetizationRate.estimated_rate?.toFixed(1) || 0}%</p>
                     <p class="text-sm" style="color: var(--text-muted);">Base: ${monetizationRate.base_rate?.toFixed(1) || 0}%</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
@@ -8067,7 +8099,7 @@ function displayAdvancedModeling(data) {
         <!-- Dynamic RPM Adjustment Engine -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-cogs mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-cogs mr-2" style="color: var(--youtube-red);"></i>
                 4. Dynamic RPM Adjustment Engine
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -8109,7 +8141,7 @@ function displayAdvancedModeling(data) {
         <!-- Model Explainability Panel -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-lightbulb mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-lightbulb mr-2" style="color: var(--youtube-red);"></i>
                 5. Model Explainability Panel
             </h2>
             ${explainability.components ? explainability.components.map(component => `
@@ -8152,7 +8184,7 @@ function displayAdvancedModeling(data) {
         <!-- Revenue Assumption Transparency Dashboard -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-chart-pie mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-chart-pie mr-2" style="color: var(--youtube-red);"></i>
                 6. Revenue Assumption Transparency Dashboard
             </h2>
             ${transparency.scenarios ? `
@@ -8175,7 +8207,7 @@ function displayAdvancedModeling(data) {
                             </div>
                             <div class="flex justify-between mt-3 pt-3" style="border-top: 1px solid var(--dark-border);">
                                 <span style="color: var(--text-secondary); font-semibold">Revenue:</span>
-                                <span class="font-bold text-lg" style="color: var(--linkedin-blue);">$${formatNumber(data.revenue || 0)}</span>
+                                <span class="font-bold text-lg" style="color: var(--youtube-red);">$${formatNumber(data.revenue || 0)}</span>
                             </div>
                         </div>
                     </div>
@@ -8208,7 +8240,7 @@ function displayAdvancedModeling(data) {
         <!-- Data Confidence Indicator -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-check-circle mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-check-circle mr-2" style="color: var(--youtube-red);"></i>
                 7. Data Confidence Indicator
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -8241,7 +8273,7 @@ function displayAdvancedModeling(data) {
         <!-- Predictive Accuracy Tracker -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-bullseye mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-bullseye mr-2" style="color: var(--youtube-red);"></i>
                 8. Predictive Accuracy Tracker
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -8283,7 +8315,7 @@ function displayAdvancedModeling(data) {
         <!-- Historical RPM Trend Database -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-history mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-history mr-2" style="color: var(--youtube-red);"></i>
                 9. Historical RPM Trend Database
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -8347,13 +8379,13 @@ function displayAdvancedModeling(data) {
         <!-- Enterprise Value Estimator -->
         <div class="linkedin-card p-6 mb-6 fade-in">
             <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-                <i class="fas fa-building mr-2" style="color: var(--linkedin-blue);"></i>
+                <i class="fas fa-building mr-2" style="color: var(--youtube-red);"></i>
                 10. Enterprise Value Estimator (Modeled)
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
                     <p class="text-sm mb-2" style="color: var(--text-secondary);">Enterprise Value</p>
-                    <p class="text-4xl font-bold mb-2" style="color: var(--linkedin-blue);">$${formatNumber(enterpriseValue.enterprise_value || 0)}</p>
+                    <p class="text-4xl font-bold mb-2" style="color: var(--youtube-red);">$${formatNumber(enterpriseValue.enterprise_value || 0)}</p>
                     <p class="text-sm mt-2" style="color: var(--text-muted);">Method: ${enterpriseValue.valuation_method || 'N/A'}</p>
                 </div>
                 <div class="p-4 rounded-lg" style="background-color: var(--dark-surface); border: 1px solid var(--dark-border);">
