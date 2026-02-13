@@ -38,7 +38,7 @@ class MonetizationModeling:
             # Calculate all metrics
             subscriber_lifetime_value = self._calculate_subscriber_lifetime_value()
             revenue_per_1000_subscribers = self._calculate_revenue_per_1000_subscribers()
-            monetization_efficiency = self._calculate_monetization_efficiency()
+            monetization_efficiency = self._calculate_monetization_efficiency_index()
             revenue_per_upload = self._calculate_revenue_per_upload()
             revenue_compounding = self._calculate_revenue_compounding()
             scaling_potential = self._calculate_scaling_potential()
@@ -316,9 +316,9 @@ class MonetizationModeling:
         avg_compounding_rate = (growth_rate_1_to_2 + growth_rate_2_to_3) / 2
         
         # Calculate compound effect
+        current_revenue = revenue3
         if avg_compounding_rate > 0:
             # Project future revenue with compounding
-            current_revenue = revenue3
             projected_6m = current_revenue * (1 + avg_compounding_rate / 100) ** 6
             projected_12m = current_revenue * (1 + avg_compounding_rate / 100) ** 12
         else:
